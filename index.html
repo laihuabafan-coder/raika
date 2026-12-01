@@ -1,0 +1,2541 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raikaキッチン - 放置クッキングゲーム</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: background 0.8s ease;
+        }
+        .font-serif-title {
+            font-family: 'Playfair Display', 'M PLUS Rounded 1c', serif;
+        }
+        /* カスタムスクロールバー */
+        ::-webkit-scrollbar {
+            width: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(58, 34, 22, 0.08);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(139, 90, 43, 0.45);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(139, 90, 43, 0.7);
+        }
+
+        /* ポップアップ数字のアニメーション */
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, 0) scale(0.75);
+            }
+            20% {
+                transform: translate(-50%, -18px) scale(1.12);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -88px) scale(0.95);
+            }
+        }
+        .floating-text {
+            position: absolute;
+            pointer-events: none;
+            animation: floatUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            z-index: 40;
+            text-shadow: 0 2px 6px rgba(44, 24, 16, 0.4);
+        }
+
+        /* 黄金スパークルパーティクル */
+        @keyframes sparkFly {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--dx), var(--dy)) scale(0.2);
+            }
+        }
+        .spark-particle {
+            position: absolute;
+            pointer-events: none;
+            border-radius: 9999px;
+            animation: sparkFly 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            z-index: 35;
+        }
+
+        /* 湯気アニメーション */
+        @keyframes steamRise {
+            0% {
+                opacity: 0;
+                transform: translateY(8px) scale(0.85);
+            }
+            40% {
+                opacity: 0.75;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-34px) scale(1.25);
+            }
+        }
+        .steam-1 { animation: steamRise 2.4s infinite ease-out; }
+        .steam-2 { animation: steamRise 2.4s infinite ease-out 0.8s; }
+        .steam-3 { animation: steamRise 2.4s infinite ease-out 1.6s; }
+
+        /* 炎のゆらめき */
+        @keyframes flameFlicker {
+            0%, 100% { transform: scale(1); opacity: 0.95; }
+            50% { transform: scale(1.06); opacity: 0.8; }
+        }
+        .flame-ring {
+            animation: flameFlicker 1.1s infinite ease-in-out;
+        }
+
+        /* 肉汁・油はねのシズルアニメーション */
+        @keyframes sizzlePop {
+            0% { transform: translateY(0) scale(0.6); opacity: 0; }
+            35% { opacity: 0.95; }
+            100% { transform: translateY(-22px) scale(1.15); opacity: 0; }
+        }
+        .sizzle-dot-1 { animation: sizzlePop 1.3s infinite ease-out; }
+        .sizzle-dot-2 { animation: sizzlePop 1.5s infinite ease-out 0.4s; }
+        .sizzle-dot-3 { animation: sizzlePop 1.2s infinite ease-out 0.8s; }
+
+        /* 客席のお客さんワイワイ賑わいアニメーション */
+        @keyframes customerBounce {
+            0%, 100% { transform: translateY(0px) rotate(-2deg); }
+            50% { transform: translateY(-6px) rotate(2deg); }
+        }
+        .customer-happy-bob {
+            animation: customerBounce 1.4s infinite ease-in-out;
+        }
+        .customer-happy-bob-delay {
+            animation: customerBounce 1.6s infinite ease-in-out 0.5s;
+        }
+        @keyframes heartFloat {
+            0% { opacity: 0; transform: translateY(4px) scale(0.6); }
+            40% { opacity: 1; }
+            100% { opacity: 0; transform: translateY(-20px) scale(1.2); }
+        }
+        .heart-float {
+            animation: heartFloat 2.1s infinite ease-out;
+        }
+
+        /* リアル厨房ステンレス＆タイル背景 */
+        .pro-kitchen-counter {
+            background:
+                linear-gradient(180deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0) 18%),
+                repeating-linear-gradient(90deg, rgba(255,255,255,0.08) 0px, rgba(255,255,255,0.08) 1px, transparent 1px, transparent 4px),
+                linear-gradient(135deg, #D8DEE6 0%, #BCC5D1 48%, #9AA5B4 100%);
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.8), inset 0 -6px 14px rgba(30,41,59,0.25);
+        }
+        .kitchen-subway-tile {
+            background-color: #F8FAFC;
+            background-image:
+                linear-gradient(180deg, rgba(15, 23, 42, 0.08) 0%, rgba(15, 23, 42, 0) 100%),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.25) 1px, transparent 1px),
+                linear-gradient(0deg, rgba(148, 163, 184, 0.25) 1px, transparent 1px);
+            background-size: 100% 100%, 44px 22px, 44px 22px;
+        }
+
+        /* 警報シェイク */
+        @keyframes shakeAlert {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-5px) rotate(-0.8deg); }
+            40% { transform: translateX(5px) rotate(0.8deg); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+        .shake-alert {
+            animation: shakeAlert 0.45s ease-in-out;
+        }
+
+        /* 怒るお客さんのステップ＆揺れアニメーション */
+        @keyframes angryPatrol {
+            0%, 100% { transform: translateX(-18px) translateY(0px) rotate(-3deg); }
+            25% { transform: translateX(-6px) translateY(-5px) rotate(3deg); }
+            50% { transform: translateX(18px) translateY(0px) rotate(-3deg); }
+            75% { transform: translateX(6px) translateY(-5px) rotate(3deg); }
+        }
+        .angry-customer-walk {
+            animation: angryPatrol 1.9s infinite ease-in-out;
+        }
+        .angry-customer-walk-delay {
+            animation: angryPatrol 1.7s infinite ease-in-out reverse;
+        }
+        @keyframes fumePulse {
+            0%, 100% { transform: scale(0.9) rotate(-8deg); opacity: 0.85; }
+            50% { transform: scale(1.25) rotate(8deg); opacity: 1; }
+        }
+        .angry-fume {
+            animation: fumePulse 0.5s infinite ease-in-out;
+        }
+
+        /* お邪魔ギミック（ハエ・ネズミ・湯気）用アニメーション */
+        @keyframes pestBuzz {
+            0%, 100% { transform: translate(0, 0) rotate(-8deg) scale(1); }
+            25% { transform: translate(12px, -10px) rotate(10deg) scale(1.08); }
+            50% { transform: translate(-8px, -16px) rotate(-12deg) scale(1); }
+            75% { transform: translate(-14px, 6px) rotate(8deg) scale(1.05); }
+        }
+        .pest-buzz {
+            animation: pestBuzz 1.3s infinite ease-in-out;
+        }
+
+        /* スーパーマーケット買い出し背景（店内フロア・天井照明・陳列通路デザイン） */
+        .supermarket-interior-bg {
+            background-color: #F4F7F9;
+            background-image:
+                radial-gradient(ellipse at 25% 0%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 45%),
+                radial-gradient(ellipse at 75% 0%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 45%),
+                linear-gradient(180deg, #E3F2FD 0%, #F8FAFC 42%, #ECEFF1 100%),
+                repeating-linear-gradient(90deg, rgba(144, 164, 174, 0.08) 0px, rgba(144, 164, 174, 0.08) 1px, transparent 1px, transparent 48px),
+                repeating-linear-gradient(0deg, rgba(144, 164, 174, 0.08) 0px, rgba(144, 164, 174, 0.08) 1px, transparent 1px, transparent 48px);
+        }
+
+        /* オーバークック風厨房チェッカータイル背景 */
+        .overcooked-kitchen-bg {
+            background-color: #1F2232;
+            background-image:
+                linear-gradient(45deg, #272B3F 25%, transparent 25%),
+                linear-gradient(-45deg, #272B3F 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #272B3F 75%),
+                linear-gradient(-45deg, transparent 75%, #272B3F 75%);
+            background-size: 36px 36px;
+            background-position: 0 0, 0 18px, 18px -18px, -18px 0;
+        }
+
+        /* 実績解除数に応じたお店背景テーマ（6段階） */
+        body.theme-0 {
+            background-color: #EFE6D8;
+            background-image:
+                radial-gradient(circle at 20% 15%, rgba(255, 248, 235, 0.9) 0%, transparent 50%),
+                repeating-linear-gradient(90deg, rgba(139, 90, 43, 0.03) 0px, rgba(139, 90, 43, 0.03) 1px, transparent 1px, transparent 32px);
+        }
+        body.theme-1 {
+            background-color: #F4DFD0;
+            background-image:
+                radial-gradient(circle at 80% 10%, rgba(255, 236, 217, 0.95) 0%, transparent 50%),
+                repeating-linear-gradient(0deg, rgba(168, 74, 42, 0.05) 0px, rgba(168, 74, 42, 0.05) 2px, transparent 2px, transparent 26px),
+                repeating-linear-gradient(90deg, rgba(168, 74, 42, 0.04) 0px, rgba(168, 74, 42, 0.04) 2px, transparent 2px, transparent 52px);
+        }
+        body.theme-2 {
+            background-color: #E8EEF2;
+            background-image:
+                radial-gradient(circle at 30% 10%, rgba(255, 255, 255, 0.98) 0%, transparent 55%),
+                linear-gradient(135deg, rgba(176, 190, 197, 0.12) 25%, transparent 25%, transparent 50%, rgba(176, 190, 197, 0.12) 50%, rgba(176, 190, 197, 0.12) 75%, transparent 75%, transparent);
+            background-size: 100% 100%, 48px 48px;
+        }
+        body.theme-3 {
+            background-color: #F5E1E6;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(255, 243, 246, 0.95) 0%, transparent 60%),
+                repeating-linear-gradient(45deg, rgba(194, 123, 142, 0.06) 0px, rgba(194, 123, 142, 0.06) 2px, transparent 2px, transparent 28px);
+        }
+        body.theme-4 {
+            background-color: #1A2238;
+            background-image:
+                radial-gradient(circle at 20% 20%, rgba(63, 81, 181, 0.35) 0%, transparent 45%),
+                radial-gradient(circle at 80% 15%, rgba(255, 213, 79, 0.2) 0%, transparent 40%),
+                radial-gradient(2px 2px at 40px 60px, rgba(255,255,255,0.6), transparent),
+                radial-gradient(2px 2px at 140px 120px, rgba(255,224,130,0.7), transparent),
+                radial-gradient(1.5px 1.5px at 260px 45px, rgba(255,255,255,0.5), transparent);
+            background-size: 100% 100%, 100% 100%, 300px 200px, 300px 200px, 300px 200px;
+        }
+        body.theme-5 {
+            background-color: #3D2814;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(255, 215, 64, 0.38) 0%, transparent 60%),
+                repeating-linear-gradient(90deg, rgba(255, 213, 79, 0.08) 0px, rgba(255, 213, 79, 0.08) 2px, transparent 2px, transparent 36px),
+                repeating-linear-gradient(0deg, rgba(255, 213, 79, 0.08) 0px, rgba(255, 213, 79, 0.08) 2px, transparent 2px, transparent 36px);
+        }
+
+        /* 大理石・キッチンステージの進化スタイル */
+        .marble-surface {
+            background: linear-gradient(145deg, #FFFDF9 0%, #F5EDE0 55%, #EADBC6 100%);
+            transition: all 0.7s ease;
+        }
+        .marble-surface.stage-1 {
+            background: linear-gradient(145deg, #FFF8F2 0%, #F8E2D4 55%, #EBC7B2 100%);
+        }
+        .marble-surface.stage-2 {
+            background: linear-gradient(145deg, #FFFFFF 0%, #EEF4F8 55%, #DCE7EE 100%);
+        }
+        .marble-surface.stage-3 {
+            background: linear-gradient(145deg, #FFF9FB 0%, #FCE6EE 55%, #F4CBD9 100%);
+        }
+        .marble-surface.stage-4 {
+            background: linear-gradient(145deg, #F3F6FF 0%, #E1E8FF 55%, #CBD6FA 100%);
+        }
+        .marble-surface.stage-5 {
+            background: linear-gradient(145deg, #FFFDF2 0%, #FFF0B8 55%, #F5D56E 100%);
+        }
+
+        /* 立体カードボタン */
+        .bistro-card {
+            background: linear-gradient(180deg, #FFFFFF 0%, #FAF4EB 100%);
+            border: 1.5px solid #DEC9AE;
+            box-shadow: 0 3px 0 #CDB08D, 0 5px 12px rgba(44, 24, 16, 0.07);
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+        }
+        .bistro-card:hover:not(:disabled) {
+            border-color: #C68B59;
+            background: linear-gradient(180deg, #FFFFFF 0%, #FFF7EA 100%);
+            box-shadow: 0 4px 0 #B6926A, 0 8px 18px rgba(44, 24, 16, 0.12);
+        }
+        .bistro-card:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #B6926A;
+        }
+    </style>
+</head>
+<body class="theme-0 text-[#2C1810] min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- ルール説明モーダル（ゲーム開始前＆いつでも確認可能） -->
+    <div id="rules-modal" class="fixed inset-0 bg-[#1B0F0A]/80 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-[#FFFDF9] border-2 border-[#D4A373] rounded-3xl max-w-xl w-full p-5 sm:p-7 shadow-2xl max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-[#E5D3BC] pb-3 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl sm:text-3xl">📖</span>
+                    <div>
+                        <p class="text-[10px] font-black tracking-widest text-[#B86B35] uppercase">HOW TO PLAY</p>
+                        <h2 class="text-lg sm:text-xl font-black text-[#2C1810]">Raikaキッチン 遊び方ガイド</h2>
+                    </div>
+                </div>
+                <span class="bg-[#FFF3E0] text-[#B86B35] border border-[#F5CBA7] text-[11px] font-black px-2.5 py-1 rounded-full">初心者歓迎！</span>
+            </div>
+
+            <div class="overflow-y-auto space-y-3 pr-1 text-xs sm:text-sm text-[#4A2E1E]">
+                <div class="bg-[#FAF4EB] border border-[#E5D3BC] rounded-2xl p-3.5 flex items-start gap-3">
+                    <span class="text-2xl shrink-0">🍳</span>
+                    <div>
+                        <h3 class="font-black text-[#2C1810] mb-0.5">1. タップ調理＆スタッフ雇用で売上アップ！</h3>
+                        <p class="text-xs leading-relaxed text-[#6E4730]">中央のフライパンをタップして料理を作り、貯まった売上で<strong>スタッフ・厨房設備</strong>や<strong>レシピ強化</strong>を購入すると、放置中でも自動でどんどん稼げます。</p>
+                    </div>
+                </div>
+
+                <div class="bg-[#FFF5F5] border border-[#F5B7B1] rounded-2xl p-3.5 flex items-start gap-3">
+                    <span class="text-2xl shrink-0">🚨</span>
+                    <div>
+                        <h3 class="font-black text-[#922B21] mb-0.5">2. ハプニング（焦げつき＆クレーム対応）</h3>
+                        <p class="text-xs leading-relaxed text-[#6E4730]">調理中に確率で<strong>料理が焦げる</strong>と3回連打でリカバリー可能！また<strong>クレーム</strong>が発生したら「厨房へ急行！」を押し、制限時間内にオーダー通りの順番で調理台をタップして高額チップを勝ち取りましょう。</p>
+                    </div>
+                </div>
+
+                <div class="bg-[#E8F8F5] border border-[#A3E4D7] rounded-2xl p-3.5 flex items-start gap-3">
+                    <span class="text-2xl shrink-0">🛒</span>
+                    <div>
+                        <h3 class="font-black text-[#117864] mb-0.5">3. 食材ストックが減ったらスーパーへ買い出し！</h3>
+                        <p class="text-xs leading-relaxed text-[#6E4730]">調理を続けると食材ストックが減っていきます。0%になると調理が止まるので、<strong>「スーパーへ買い出しに行く！」</strong>から買い物メモの食材を集めて満タンに補充しましょう。</p>
+                    </div>
+                </div>
+
+                <div class="bg-[#F5EEF8] border border-[#D7BDE2] rounded-2xl p-3.5 flex items-start gap-3">
+                    <span class="text-2xl shrink-0">🔥</span>
+                    <div>
+                        <h3 class="font-black text-[#5B2C6F] mb-0.5">4. 忙しさレベル上昇＆実績で背景進化！</h3>
+                        <p class="text-xs leading-relaxed text-[#6E4730]">お店が繁盛すると<strong>忙しさレベル</strong>が上がり、お邪魔キャラ（ハエ・ネズミ）出現や制限時間短縮などの試練が登場！実績トロフィーを集めると<strong>お店の背景も豪華に進化</strong>します。</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-5 pt-3 border-t border-[#E5D3BC] flex justify-end">
+                <button id="start-game-btn" class="w-full py-3.5 bg-gradient-to-r from-[#D84315] to-[#BF360C] hover:from-[#E64A19] hover:to-[#D84315] active:scale-98 text-white font-black text-sm sm:text-base rounded-2xl shadow-lg border-b-4 border-[#871D00] cursor-pointer">
+                    🔥 キッチンを開店する！（スタート）
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ヘッダー（マホガニーウッド＆真鍮アクセント） -->
+    <header class="bg-gradient-to-r from-[#2B1710] via-[#3D2218] to-[#2B1710] text-[#FFF8EE] shadow-xl border-b-2 border-[#C89656] sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <!-- ブランドロゴ -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#F5C563] to-[#C88636] p-0.5 shadow-md flex items-center justify-center shrink-0">
+                    <div class="w-full h-full bg-[#2B1710] rounded-[10px] flex items-center justify-center">
+                        <svg class="w-6 h-6 text-[#F5C563]" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 3C9.5 3 7.5 4.6 7.1 6.8C5.3 7.3 4 8.9 4 10.8C4 13.1 5.9 15 8.2 15H15.8C18.1 15 20 13.1 20 10.8C20 8.9 18.7 7.3 16.9 6.8C16.5 4.6 14.5 3 12 3ZM7 17V19C7 20.1 7.9 21 9 21H15C16.1 21 17 20.1 17 19V17H7Z"/>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-serif-title text-lg sm:text-xl font-black tracking-wide text-[#FFD54F]">Raikaキッチン</h1>
+                        <span id="rank-badge" class="bg-[#5D341A] text-[#FFE082] border border-[#C89656]/60 text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-full">屋台の見習い</span>
+                    </div>
+                    <p class="text-[10px] sm:text-xs text-[#D7CCC8]">BISTRO & GOURMET TYCOON</p>
+                </div>
+            </div>
+
+            <!-- 右側：Googleログイン・クラウド保存・売上カウンター＆操作ボタン -->
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2.5 ml-auto">
+                <!-- Googleログイン状態＆クラウド保存ボタン -->
+                <div class="flex items-center gap-1.5 bg-[#1B0F0A]/90 border border-[#C89656]/70 rounded-xl px-2.5 py-1">
+                    <span id="auth-user-label" class="text-[10px] sm:text-xs font-bold text-[#FFE082] max-w-[110px] truncate">未ログイン</span>
+                    <button id="google-login-btn" class="px-2 py-1 rounded-lg bg-white hover:bg-gray-100 text-[#2C1810] text-[10px] sm:text-xs font-black shadow cursor-pointer flex items-center gap-1">
+                        <span>🔑</span><span>Googleログイン</span>
+                    </button>
+                    <button id="demo-login-btn" class="hidden px-2 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#2C1810] text-[10px] font-black shadow cursor-pointer" title="承認済みドメイン未登録のプレビュー環境用テストログイン">
+                        🧪 テストログイン
+                    </button>
+                    <button id="google-logout-btn" class="hidden px-2 py-1 rounded-lg bg-gray-700 hover:bg-gray-600 text-white text-[10px] font-black cursor-pointer">
+                        ログアウト
+                    </button>
+                    <button id="cloud-save-btn" class="hidden px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] sm:text-xs font-black shadow cursor-pointer" title="クラウドに今すぐ保存">
+                        ☁️ 保存
+                    </button>
+                </div>
+
+                <div class="bg-[#1B0F0A] border border-[#C89656] rounded-xl px-3 py-1 text-right shadow-inner">
+                    <div class="text-[9px] font-bold text-[#C89656] uppercase tracking-wider">TOTAL BALANCE</div>
+                    <div id="money-display" class="text-base sm:text-xl font-black text-[#FFD54F] leading-tight">¥0</div>
+                </div>
+                <button id="open-rules-btn" class="px-2.5 py-2 rounded-xl bg-[#4E2C1E] hover:bg-[#663A28] border border-[#C89656]/50 text-[#FFE082] text-xs font-black cursor-pointer" title="遊び方ルール">
+                    📖 ルール
+                </button>
+                <button id="sound-toggle-btn" class="p-2 rounded-xl bg-[#4E2C1E] hover:bg-[#663A28] border border-[#C89656]/50 text-sm cursor-pointer" title="効果音切替">
+                    <span id="sound-icon">🔊</span>
+                </button>
+                <button id="reset-game-btn" class="px-2.5 py-2 rounded-xl bg-red-950/80 hover:bg-red-900 border border-red-700/60 text-red-200 text-xs font-black cursor-pointer">
+                    データ削除
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 達成通知トースト -->
+    <div id="achievement-toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-4 transition-all duration-300 w-[92%] max-w-md">
+        <div class="bg-[#2C1810] border-2 border-[#FFD54F] text-white rounded-2xl px-4 py-3 shadow-2xl flex items-center gap-3">
+            <span id="toast-icon" class="text-2xl sm:text-3xl shrink-0">🏆</span>
+            <div class="min-w-0">
+                <p id="toast-subtitle" class="text-[10px] font-black tracking-widest text-[#FFD54F] uppercase">ACHIEVEMENT</p>
+                <p id="toast-title" class="text-xs sm:text-sm font-black truncate">通知メッセージ</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- メイン2カラムレイアウト -->
+    <main class="max-w-6xl w-full mx-auto px-3 sm:px-5 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 flex-1 items-start">
+
+        <!-- 左カラム：メインキッチンステージ -->
+        <section id="kitchen-stage-card" class="lg:col-span-6 marble-surface rounded-3xl p-4 sm:p-5 border-2 border-[#D4B48C] shadow-xl flex flex-col items-center relative overflow-hidden">
+            <!-- 上部ステータスバッジ（背景グレード＆忙しさレベル） -->
+            <div class="w-full flex flex-wrap items-center justify-between gap-1.5 mb-2.5">
+                <span id="kitchen-theme-badge" class="inline-flex items-center gap-1 bg-[#2C1810] text-[#FFD54F] text-[10px] sm:text-xs font-black px-2.5 py-1 rounded-full shadow-xs">
+                    <span>🏠</span> 背景Lv.1：見習いウッドキッチン
+                </span>
+                <span id="difficulty-level-badge" class="inline-flex items-center gap-1 bg-amber-100 text-amber-900 border border-amber-300 text-[10px] sm:text-xs font-black px-2.5 py-1 rounded-full">
+                    🔥 忙しさ Lv.1 (通常)
+                </span>
+            </div>
+
+            <!-- 売上レート＆ランク進捗バー -->
+            <div class="w-full bg-white/85 rounded-2xl p-3 border border-[#DEC9AE] shadow-xs mb-2.5">
+                <div class="grid grid-cols-2 gap-2 text-center mb-2">
+                    <div class="bg-[#FAF4EB] rounded-xl py-1.5 px-2 border border-[#E5D3BC]">
+                        <div class="text-[10px] font-bold text-[#8D6E63]">自動売上レート</div>
+                        <div id="cps-display" class="text-sm sm:text-base font-black text-emerald-700">¥0 / 秒</div>
+                    </div>
+                    <div class="bg-[#FAF4EB] rounded-xl py-1.5 px-2 border border-[#E5D3BC]">
+                        <div class="text-[10px] font-bold text-[#8D6E63]">1タップ調理売上</div>
+                        <div id="click-power-display" class="text-sm sm:text-base font-black text-[#D84315]">¥1</div>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between text-[10px] font-black text-[#6E4730] mb-1">
+                    <span>次の店舗ランク：<span id="next-rank-name" class="text-[#2C1810]">街角の小さなカフェ</span></span>
+                    <span id="rank-progress-text">0%</span>
+                </div>
+                <div class="w-full h-2 bg-[#E5D3BC] rounded-full overflow-hidden">
+                    <div id="rank-progress-bar" class="h-full bg-gradient-to-r from-[#D84315] to-[#FFB300] rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- 緊急クレーム警報バナー -->
+            <div id="complaint-alert-box" class="hidden w-full bg-gradient-to-r from-red-600 to-rose-700 text-white rounded-2xl p-3 mb-2.5 border-2 border-yellow-300 shadow-lg animate-pulse">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-xs font-black bg-black/30 px-2 py-0.5 rounded-full">🚨 お客様クレーム発生！</span>
+                    <span class="text-xs font-black text-yellow-200">残り <span id="complaint-timer-text">12.0</span> 秒</span>
+                </div>
+                <p id="complaint-message" class="text-xs sm:text-sm font-black mb-1.5">「料理が冷めているぞ！作り直してくれ！」</p>
+                <div class="flex items-center justify-between gap-2 text-[11px] font-black mb-2 bg-black/25 px-2.5 py-1 rounded-xl">
+                    <span class="text-emerald-300">成功チップ: <span id="complaint-reward-preview">+¥60</span></span>
+                    <span class="text-rose-200">失敗お詫び: <span id="complaint-penalty-preview">-¥27</span></span>
+                </div>
+                <button id="enter-minigame-btn" class="w-full py-2 bg-yellow-400 hover:bg-yellow-300 active:scale-98 text-[#2C1810] font-black text-xs sm:text-sm rounded-xl shadow cursor-pointer">
+                    🔥 厨房へ急行して作り直す！
+                </button>
+            </div>
+
+            <!-- お邪魔ギミック警報バナー（ハエ・ネズミ・煙） -->
+            <div id="pest-alert-box" class="hidden w-full bg-purple-900 text-white rounded-2xl p-2.5 mb-2.5 border-2 border-purple-300 shadow-md flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span id="pest-emoji" class="text-2xl pest-buzz shrink-0">🪰</span>
+                    <p id="pest-text" class="text-[11px] sm:text-xs font-black truncate">お邪魔キャラ出現中！（売上 -30%）</p>
+                </div>
+                <button id="shoo-pest-btn" class="px-3 py-1.5 bg-amber-400 hover:bg-amber-300 text-[#2C1810] font-black text-xs rounded-xl shrink-0 cursor-pointer shadow">
+                    👋 追い払う！
+                </button>
+            </div>
+
+            <!-- 食材ストックゲージ＆スーパー買い出しボタン -->
+            <div class="w-full bg-white/90 rounded-2xl p-3 border border-[#DEC9AE] shadow-xs mb-2">
+                <div class="flex items-center justify-between text-xs font-black mb-1">
+                    <span class="text-[#3E2419] flex items-center gap-1"><span>🧺</span> 食材ストック残量</span>
+                    <span id="stock-percent-text" class="text-emerald-700 font-black">100%</span>
+                </div>
+                <div class="w-full h-2.5 bg-gray-200 rounded-full overflow-hidden mb-2">
+                    <div id="stock-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-200" style="width: 100%"></div>
+                </div>
+                <button id="go-shopping-btn" class="w-full py-2 px-3 bg-gradient-to-r from-[#00897B] to-[#00695C] hover:from-[#009688] hover:to-[#00796B] active:scale-98 text-white font-black text-xs rounded-xl shadow flex items-center justify-center gap-1.5 cursor-pointer">
+                    <span>🛒</span>
+                    <span id="shopping-btn-label">スーパーへ買い出しに行く！（食材補充）</span>
+                </button>
+            </div>
+
+            <!-- メイン調理エリア（リアル業務用ガスレンジ＆シズル感あふれる鉄板スキレット） -->
+            <div class="w-full rounded-2xl overflow-hidden border-2 border-[#7C8798] shadow-lg my-1 bg-[#1E242B]">
+                <!-- 業務用ステンレスレンジフード＆吊り下げ調理器具バー -->
+                <div class="bg-gradient-to-b from-[#64748B] via-[#94A3B8] to-[#475569] px-3 py-1.5 border-b-2 border-[#334155] flex items-center justify-between shadow-inner">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_6px_#34D399] animate-pulse"></span>
+                        <span class="text-[10px] font-black tracking-wider text-white drop-shadow">VENTILATION HOOD · 強火稼働中</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs opacity-90">
+                        <span title="おたま">🥄</span>
+                        <span title="フライ返し">🍳</span>
+                        <span title="トング">🥢</span>
+                    </div>
+                </div>
+
+                <!-- サブウェイタイル壁面＋厨房設備ディテール -->
+                <div class="kitchen-subway-tile pt-2.5 pb-1 px-3 flex flex-col items-center relative">
+                    <!-- 壁掛け調味料ラック＆オーダー伝票レール -->
+                    <div class="w-full flex items-center justify-between text-[10px] mb-1.5 px-1">
+                        <div class="flex items-center gap-1 bg-white/90 border border-slate-300 px-2 py-0.5 rounded shadow-2xs text-slate-700 font-black">
+                            <span>🧂岩塩</span>
+                            <span class="text-slate-300">|</span>
+                            <span>🫒オリーブ油</span>
+                            <span class="text-slate-300">|</span>
+                            <span>🍷赤ワイン</span>
+                        </div>
+                        <div class="bg-[#FFFBEB] border border-amber-300 px-2 py-0.5 rounded shadow-2xs text-amber-900 font-black">
+                            📋 <span id="current-dish-title">特選厚切りサーロイン＆目玉焼き</span>
+                        </div>
+                    </div>
+
+                    <p id="cook-status-caption" class="text-xs font-black text-[#1E293B] bg-white/85 px-3 py-0.5 rounded-full border border-slate-300 shadow-2xs mb-2">フライパンをタップして調理スタート！</p>
+                </div>
+
+                <!-- 業務用ステンレス調理台＆鋳物ガスコンロ -->
+                <div class="pro-kitchen-counter pb-4 pt-2 px-3 flex flex-col items-center relative border-t-2 border-[#94A3B8]">
+                    <!-- ガスコンロ点火ツマミ（左・右） -->
+                    <div class="w-full flex justify-between items-center px-3 -mb-3 z-10 pointer-events-none">
+                        <div class="flex flex-col items-center">
+                            <div class="w-6 h-6 rounded-full bg-gradient-to-b from-[#334155] to-[#0F172A] border-2 border-[#94A3B8] shadow flex items-center justify-center">
+                                <div class="w-1 h-3 bg-orange-400 rounded-full rotate-45"></div>
+                            </div>
+                            <span class="text-[8px] font-black text-slate-700 mt-0.5">HIGH</span>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <div class="w-6 h-6 rounded-full bg-gradient-to-b from-[#334155] to-[#0F172A] border-2 border-[#94A3B8] shadow flex items-center justify-center">
+                                <div class="w-1 h-3 bg-emerald-400 rounded-full -rotate-12"></div>
+                            </div>
+                            <span class="text-[8px] font-black text-slate-700 mt-0.5">PILOT</span>
+                        </div>
+                    </div>
+
+                    <button id="cook-button" class="relative w-56 h-56 sm:w-64 sm:h-64 rounded-full bg-gradient-to-b from-[#2B303A] via-[#1B1F26] to-[#111318] border-[7px] border-[#475569] shadow-[0_12px_28px_rgba(15,23,42,0.55),inset_0_2px_6px_rgba(255,255,255,0.15)] flex items-center justify-center cursor-pointer active:scale-95 transition-transform group overflow-visible">
+                        <!-- 青い都市ガスバーナー炎＋オレンジ外炎リング -->
+                        <div id="stove-flame" class="absolute inset-2.5 rounded-full border-[5px] border-dashed border-sky-400/90 shadow-[0_0_22px_rgba(56,189,248,0.75),inset_0_0_16px_rgba(251,146,60,0.65)] flame-ring pointer-events-none"></div>
+                        <div class="absolute inset-4 rounded-full border-2 border-dotted border-orange-400/85 flame-ring pointer-events-none"></div>
+
+                        <!-- 重厚な鋳物五徳（ごとく・6本爪） -->
+                        <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                            <div class="w-[94%] h-2.5 bg-gradient-to-r from-[#1E293B] via-[#334155] to-[#1E293B] rounded-full shadow"></div>
+                            <div class="h-[94%] w-2.5 bg-gradient-to-b from-[#1E293B] via-[#334155] to-[#1E293B] rounded-full shadow absolute"></div>
+                            <div class="w-[88%] h-2 bg-[#1E293B] rotate-45 rounded-full absolute"></div>
+                            <div class="w-[88%] h-2 bg-[#1E293B] -rotate-45 rounded-full absolute"></div>
+                        </div>
+
+                        <!-- 立ち上る湯気＆シズル感あふれる肉汁スパーク -->
+                        <div id="steam-container" class="absolute -top-7 inset-x-0 flex justify-center gap-3 pointer-events-none z-20">
+                            <span class="text-2xl opacity-0 steam-1">♨️</span>
+                            <span class="text-3xl opacity-0 steam-2">💨</span>
+                            <span class="text-2xl opacity-0 steam-3">♨️</span>
+                        </div>
+                        <div class="absolute inset-6 pointer-events-none z-20">
+                            <span class="absolute top-6 left-8 w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_6px_#FCD34D] sizzle-dot-1"></span>
+                            <span class="absolute top-10 right-9 w-1.5 h-1.5 rounded-full bg-orange-300 shadow-[0_0_6px_#FDBA74] sizzle-dot-2"></span>
+                            <span class="absolute bottom-12 left-12 w-2 h-2 rounded-full bg-yellow-200 shadow-[0_0_6px_#FEF08A] sizzle-dot-3"></span>
+                        </div>
+
+                        <!-- 鉄板スキレット＆シズル料理イラストSVG（通常時・店舗ランクで料理が進化！） -->
+                        <div id="pan-normal-visual" class="relative z-10 flex flex-col items-center pointer-events-none transition-transform group-hover:scale-105">
+                            <svg id="gourmet-dish-svg" class="w-44 h-44 sm:w-48 sm:h-48 drop-shadow-[0_10px_14px_rgba(0,0,0,0.65)]" viewBox="0 0 180 180">
+                                <defs>
+                                    <!-- 鉄板のメタリックグラデーション -->
+                                    <radialGradient id="ironPanGrad" cx="42%" cy="38%" r="60%">
+                                        <stop offset="0%" stop-color="#3A3F4B"/>
+                                        <stop offset="65%" stop-color="#1E2229"/>
+                                        <stop offset="100%" stop-color="#0F1115"/>
+                                    </radialGradient>
+                                    <!-- 肉汁デミグラスソースの照りグラデーション -->
+                                    <radialGradient id="sauceGlossGrad" cx="45%" cy="45%" r="55%">
+                                        <stop offset="0%" stop-color="#5C2314" stop-opacity="0.95"/>
+                                        <stop offset="70%" stop-color="#3B1208" stop-opacity="0.9"/>
+                                        <stop offset="100%" stop-color="#240903" stop-opacity="0"/>
+                                    </radialGradient>
+                                    <!-- サーロインステーキの焼き色グラデーション -->
+                                    <linearGradient id="steakGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#A84A28"/>
+                                        <stop offset="45%" stop-color="#7B3016"/>
+                                        <stop offset="100%" stop-color="#4A1909"/>
+                                    </linearGradient>
+                                    <!-- 半熟卵黄の艶グラデーション -->
+                                    <radialGradient id="yolkGrad" cx="38%" cy="35%" r="60%">
+                                        <stop offset="0%" stop-color="#FFE066"/>
+                                        <stop offset="55%" stop-color="#FFA000"/>
+                                        <stop offset="100%" stop-color="#E65100"/>
+                                    </radialGradient>
+                                    <!-- ガーリックバターの輝き -->
+                                    <radialGradient id="butterGrad" cx="40%" cy="35%" r="60%">
+                                        <stop offset="0%" stop-color="#FFFDE7"/>
+                                        <stop offset="100%" stop-color="#FBC02D"/>
+                                    </radialGradient>
+                                </defs>
+
+                                <!-- スキレットの注ぎ口（左右） -->
+                                <path d="M22 82 Q12 90 22 98" fill="#232730" stroke="#4B5563" stroke-width="2.5"/>
+                                <path d="M158 82 Q168 90 158 98" fill="#232730" stroke="#4B5563" stroke-width="2.5"/>
+
+                                <!-- 木製グリップ付き鉄ハンドル -->
+                                <rect x="132" y="124" width="44" height="14" rx="7" transform="rotate(35 132 124)" fill="#5D341A" stroke="#2C1810" stroke-width="2"/>
+                                <rect x="128" y="122" width="12" height="14" rx="2" transform="rotate(35 128 122)" fill="#475569"/>
+
+                                <!-- スキレット外縁＆底面 -->
+                                <circle cx="90" cy="90" r="68" fill="#2D333F" stroke="#64748B" stroke-width="3.5"/>
+                                <circle cx="90" cy="90" r="61" fill="url(#ironPanGrad)"/>
+
+                                <!-- 鉄板の上で泡立つデミグラス＆肉汁ソース -->
+                                <ellipse cx="88" cy="95" rx="48" ry="42" fill="url(#sauceGlossGrad)"/>
+                                <circle cx="52" cy="112" r="2.2" fill="#D97706" opacity="0.8"/>
+                                <circle cx="122" cy="108" r="2.5" fill="#F59E0B" opacity="0.85"/>
+                                <circle cx="75" cy="128" r="1.8" fill="#FBBF24" opacity="0.75"/>
+
+                                <!-- 厚切りサーロインステーキ＆網目グリルマーク -->
+                                <path d="M44 96 C42 78, 68 70, 96 76 C116 80, 124 96, 114 112 C102 124, 62 124, 48 112 C43 107, 44 101, 44 96 Z" fill="url(#steakGrad)" stroke="#3E1407" stroke-width="2.5"/>
+                                <!-- 脂身のマーブリングと網目焼き色 -->
+                                <path d="M54 88 L88 114 M68 80 L104 108 M84 78 L114 100" stroke="#2B0D04" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+                                <path d="M52 104 L86 80 M68 114 L104 86" stroke="#2B0D04" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+                                <!-- 肉汁の照りハイライト -->
+                                <path d="M56 84 Q76 78 96 84" stroke="#FFCCBC" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.55"/>
+
+                                <!-- とろけるハーブガーリックバター -->
+                                <ellipse cx="80" cy="96" rx="11" ry="7" fill="url(#butterGrad)" stroke="#F57F17" stroke-width="1"/>
+                                <circle cx="78" cy="95" r="1.5" fill="#2E7D32"/>
+                                <circle cx="83" cy="97" r="1.3" fill="#2E7D32"/>
+
+                                <!-- カリッと焼けた白身とぷるぷる半熟目玉焼き -->
+                                <path d="M84 52 C102 44, 128 52, 126 70 C124 86, 102 90, 86 82 C74 74, 72 58, 84 52 Z" fill="#FFFDF9" stroke="#E2E8F0" stroke-width="1.5"/>
+                                <!-- 白身のこんがり焼き縁 -->
+                                <path d="M118 56 C126 62, 126 74, 116 82" stroke="#D97706" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.75"/>
+                                <circle cx="103" cy="67" r="11" fill="url(#yolkGrad)"/>
+                                <ellipse cx="99" cy="63" rx="3.5" ry="2" transform="rotate(-25 99 63)" fill="#FFFBEB" opacity="0.9"/>
+
+                                <!-- 彩り温野菜（ローストブロッコリー・ミニトマト・フライドポテト・クレソン） -->
+                                <g>
+                                    <!-- フライドポテト -->
+                                    <rect x="46" y="64" width="22" height="5" rx="2" transform="rotate(-18 46 64)" fill="#FBBF24" stroke="#B45309" stroke-width="1"/>
+                                    <rect x="50" y="70" width="24" height="5" rx="2" transform="rotate(-8 50 70)" fill="#FCD34D" stroke="#B45309" stroke-width="1"/>
+                                    <!-- ローストブロッコリー -->
+                                    <circle cx="58" cy="56" r="8" fill="#2E7D32"/>
+                                    <circle cx="65" cy="52" r="7" fill="#43A047"/>
+                                    <circle cx="54" cy="52" r="5" fill="#66BB6A"/>
+                                    <!-- 焼きチェリートマト（艶あり） -->
+                                    <circle cx="116" cy="108" r="8" fill="#DC2626"/>
+                                    <circle cx="113" cy="105" r="2.2" fill="#FECACA"/>
+                                    <!-- フレッシュクレソン -->
+                                    <path d="M92 118 Q100 112 106 118 Q100 123 92 118 Z" fill="#16A34A"/>
+                                </g>
+                            </svg>
+                        </div>
+
+                        <!-- 焦げつき時のビジュアル -->
+                        <div id="pan-burnt-visual" class="hidden relative z-10 flex flex-col items-center pointer-events-none">
+                            <span class="text-5xl sm:text-6xl animate-bounce">🔥</span>
+                            <span class="mt-1 bg-red-600 text-white text-xs font-black px-3 py-1 rounded-full shadow border border-yellow-300">
+                                連打で換気！(残り <span id="burnt-taps-left">3</span> 回)
+                            </span>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 客席カウンター＆お客さんの賑わいライブビュー -->
+            <div class="w-full mt-2.5 bg-gradient-to-r from-[#FFF8EE] via-[#FFFDF9] to-[#FFF8EE] rounded-2xl p-3 border-2 border-[#E2C6A2] shadow-xs relative overflow-hidden">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-black text-[#4A2816] flex items-center gap-1.5">
+                        <span>🛎️</span> 客席カウンターの賑わい
+                    </span>
+                    <div class="flex items-center gap-1.5">
+                        <span id="crowd-mood-badge" class="bg-pink-100 text-pink-800 border border-pink-300 text-[10px] font-black px-2 py-0.5 rounded-full">
+                            ✨ ほのぼの営業中
+                        </span>
+                        <span class="bg-[#2C1810] text-[#FFD54F] text-[10px] font-black px-2 py-0.5 rounded-full">
+                            来店中 <span id="customer-count-text">2</span>組
+                        </span>
+                    </div>
+                </div>
+                <!-- お客さんたちが並ぶ木製カウンターステージ -->
+                <div id="customer-lounge-stage" class="relative bg-gradient-to-b from-[#F5E6D3] to-[#E6CCB2] rounded-xl px-3 pt-4 pb-2 border border-[#D4B48C] flex items-end justify-around min-h-[76px]">
+                    <!-- 動的にお客さんキャラを描画 -->
+                </div>
+                <div class="h-2 bg-gradient-to-r from-[#8D5524] via-[#A46834] to-[#8D5524] rounded-b-lg shadow-inner"></div>
+            </div>
+
+            <!-- リアルタイム損益・収支ログパネル -->
+            <div class="w-full mt-3 bg-[#FFFDF9]/95 rounded-2xl p-3 border border-[#DEC9AE] shadow-xs">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-black text-[#3E2419] flex items-center gap-1.5">
+                        <span>📊</span> リアルタイム損益・収支ログ
+                    </span>
+                    <span class="text-[10px] font-bold text-[#8D6E63]">直近の利益・損失</span>
+                </div>
+                <div id="financial-log-list" class="space-y-1 text-[11px]">
+                    <div class="flex items-center justify-between px-2.5 py-1 rounded-lg bg-[#FAF4EB] text-[#6E4730]">
+                        <span>🍳 キッチン開店準備完了</span>
+                        <span class="font-black text-emerald-700">±¥0</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 右カラム：ショップ（スタッフ・設備 / レシピ強化 / 実績 / ランキング） -->
+        <section class="lg:col-span-6 bg-[#FFFDF9]/95 rounded-3xl p-4 sm:p-5 border-2 border-[#D4B48C] shadow-xl flex flex-col">
+            <!-- タブ切り替えボタン -->
+            <div class="grid grid-cols-4 gap-1 bg-[#EFE4D4] p-1.5 rounded-2xl border border-[#DEC9AE] mb-3">
+                <button id="tab-facilities" class="py-2 px-1.5 rounded-xl font-black text-[11px] sm:text-xs bg-[#2C1810] text-[#FFD54F] shadow cursor-pointer transition-colors">
+                    👨‍🍳 スタッフ
+                </button>
+                <button id="tab-upgrades" class="relative py-2 px-1.5 rounded-xl font-black text-[11px] sm:text-xs text-[#5C3A24] hover:bg-white/60 cursor-pointer transition-colors">
+                    ✨ レシピ
+                    <span id="upgrade-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 bg-red-600 text-white text-[9px] font-black rounded-full flex items-center justify-center shadow">!</span>
+                </button>
+                <button id="tab-achievements" class="py-2 px-1.5 rounded-xl font-black text-[11px] sm:text-xs text-[#5C3A24] hover:bg-white/60 cursor-pointer transition-colors">
+                    🏆 実績(<span id="ach-count">0</span>/<span id="ach-total">10</span>)
+                </button>
+                <button id="tab-ranking" class="py-2 px-1.5 rounded-xl font-black text-[11px] sm:text-xs text-[#5C3A24] hover:bg-white/60 cursor-pointer transition-colors">
+                    👑 ランキング
+                </button>
+            </div>
+
+            <!-- リスト表示エリア -->
+            <div id="shop-list-container" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1">
+                <!-- JavaScriptで動的に生成 -->
+            </div>
+        </section>
+    </main>
+
+    <!-- 緊急厨房ミニゲームモーダル（オーバークック風） -->
+    <div id="overcooked-modal" class="hidden fixed inset-0 overcooked-kitchen-bg z-50 flex items-center justify-center p-3 sm:p-5">
+        <div class="max-w-lg w-full bg-[#2B2F44] border-4 border-[#FFB300] rounded-3xl p-4 sm:p-6 shadow-2xl text-white">
+            <!-- 上部：制限時間＆タイトル -->
+            <div class="flex items-center justify-between mb-2">
+                <span class="bg-red-600 text-white text-xs font-black px-3 py-1 rounded-full animate-pulse">🚨 緊急オーダー作り直し！</span>
+                <span class="text-sm sm:text-base font-black text-yellow-300">残り <span id="oc-timer-text" class="text-xl">8.0</span> 秒</span>
+            </div>
+            <div class="w-full h-3 bg-black/50 rounded-full overflow-hidden p-0.5 mb-3">
+                <div id="oc-timer-bar" class="h-full bg-gradient-to-r from-yellow-400 to-red-500 rounded-full transition-all duration-75" style="width: 100%"></div>
+            </div>
+
+            <!-- カウンター越しに怒って歩き回るお客さんたち -->
+            <div class="bg-[#1B1E2E] border-2 border-[#454B6B] rounded-2xl p-2.5 mb-3 relative overflow-hidden">
+                <div class="flex items-center justify-around">
+                    <div class="flex flex-col items-center angry-customer-walk">
+                        <div class="bg-white text-[#2C1810] text-[10px] font-black px-2 py-0.5 rounded-full mb-1 shadow">まだかー！💢</div>
+                        <div class="relative text-3xl">
+                            😡
+                            <span class="absolute -top-2 -right-2 text-sm angry-fume">💢</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-center angry-customer-walk-delay">
+                        <div class="bg-yellow-200 text-[#2C1810] text-[10px] font-black px-2 py-0.5 rounded-full mb-1 shadow">腹ペコだぞ！</div>
+                        <div class="relative text-3xl">
+                            😤
+                            <span class="absolute -top-2 -left-2 text-sm angry-fume">💨</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- 厨房内のミニシェフ移動バー -->
+                <div class="mt-2 pt-2 border-t border-white/10 flex items-center justify-between text-xs">
+                    <span class="text-gray-300 font-bold">調理進行：</span>
+                    <div class="flex-1 mx-3 h-2 bg-black/40 rounded-full relative">
+                        <span id="oc-chef-avatar" class="absolute -top-3 text-xl transition-all duration-150" style="left: 0%">👨‍🍳</span>
+                    </div>
+                    <span id="oc-recipe-name" class="font-black text-amber-300">特製リメイク</span>
+                </div>
+            </div>
+
+            <!-- オーダー手順表示 -->
+            <div class="bg-[#1F2233] rounded-2xl p-3 border border-white/15 mb-3">
+                <p class="text-[11px] font-bold text-gray-300 mb-2 text-center">▼ 左から順番通りに下の調理台をタップ！ ▼</p>
+                <div id="oc-steps-container" class="flex items-center justify-center gap-2 flex-wrap">
+                    <!-- ステップバッジ -->
+                </div>
+            </div>
+
+            <p id="oc-status-hint" class="text-center text-xs sm:text-sm font-black text-amber-300 mb-3">1番目の工程をタップしよう！</p>
+
+            <!-- 調理台ボタン（2x2グリッド） -->
+            <div id="oc-stations-grid" class="grid grid-cols-2 gap-2.5">
+                <!-- 調理台ボタン -->
+            </div>
+        </div>
+    </div>
+
+    <!-- スーパーマーケット買い出しモーダル -->
+    <div id="supermarket-modal" class="hidden fixed inset-0 supermarket-interior-bg z-50 flex items-center justify-center p-3 sm:p-5">
+        <div class="max-w-xl w-full bg-white/95 border-4 border-[#00897B] rounded-3xl p-4 sm:p-6 shadow-2xl max-h-[92vh] flex flex-col">
+            <!-- スーパー天井案内プレート風ヘッダー -->
+            <div class="bg-gradient-to-r from-[#00695C] via-[#00897B] to-[#00695C] text-white rounded-2xl p-3 mb-3 shadow">
+                <div class="flex items-center justify-between text-[10px] font-black text-teal-100 mb-1">
+                    <span>🥬 1番通路：青果</span>
+                    <span>🥩 2番通路：精肉・卵</span>
+                    <span>🐟 3番通路：鮮魚・乳製品</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <h2 class="text-base sm:text-lg font-black flex items-center gap-1.5">
+                        <span>🛒</span> ライカ・フレッシュマルシェ
+                    </h2>
+                    <span class="bg-amber-400 text-[#2C1810] text-[10px] font-black px-2.5 py-0.5 rounded-full">本日の特売！</span>
+                </div>
+            </div>
+
+            <!-- 買い物メモ（集める食材リスト） -->
+            <div class="bg-[#FFFBEB] border-2 border-amber-300 rounded-2xl p-3 mb-3">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-black text-amber-950">📝 本日の買い物メモ（タップしてカゴへ！）</span>
+                    <span id="shopping-progress-text" class="text-xs font-black text-[#00796B]">0 / 4 品</span>
+                </div>
+                <div id="shopping-memo-list" class="flex flex-wrap gap-1.5">
+                    <!-- 動的生成 -->
+                </div>
+            </div>
+
+            <!-- 陳列棚グリッド -->
+            <div id="supermarket-shelves-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 overflow-y-auto pr-1 mb-3">
+                <!-- 動的生成 -->
+            </div>
+
+            <!-- 下部レジ会計＆戻るボタン -->
+            <div class="flex items-center gap-2 pt-2 border-t border-gray-200">
+                <button id="shop-cancel-btn" class="px-4 py-2.5 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-800 font-black text-xs cursor-pointer">
+                    戻る
+                </button>
+                <button id="shop-checkout-btn" disabled class="flex-1 py-2.5 px-4 rounded-xl bg-gray-300 text-gray-500 font-black text-xs sm:text-sm cursor-not-allowed transition-all">
+                    メモの食材をすべてカゴに入れよう！
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        // ==========================================
+        // 0. Firebase Authentication & Firestore 設定
+        // ==========================================
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signInAnonymously, signOut, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ★提出用：Firebaseコンソールで取得した自分のプロジェクト設定に書き換えてください
+        const defaultFirebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT_ID.appspot.com",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        const firebaseConfig = (typeof __firebase_config !== 'undefined')
+            ? JSON.parse(__firebase_config)
+            : defaultFirebaseConfig;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'raika-kitchen-app';
+
+        let app = null;
+        let auth = null;
+        let db = null;
+        let currentUser = null;
+        let rankingList = [];
+        let isFirebaseReady = false;
+
+        try {
+            if (firebaseConfig && firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY") {
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                isFirebaseReady = true;
+            }
+        } catch (err) {
+            console.warn("Firebase初期化スキップ（未設定状態）:", err);
+        }
+
+        // ==========================================
+        // 1. サウンドエンジン（Web Audio API）
+        // ==========================================
+        class SoundEffects {
+            constructor() {
+                this.enabled = true;
+                this.ctx = null;
+            }
+            init() {
+                try {
+                    if (!this.ctx) {
+                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                        if (AudioCtx) this.ctx = new AudioCtx();
+                    }
+                    if (this.ctx && this.ctx.state === 'suspended') {
+                        this.ctx.resume();
+                    }
+                } catch (e) {}
+            }
+            playTone(freq, type, duration, vol = 0.12, delay = 0) {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime + delay;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(vol, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration);
+                } catch (e) {}
+            }
+            playPop() {
+                this.playTone(520, 'sine', 0.08, 0.12);
+                this.playTone(780, 'triangle', 0.09, 0.08, 0.03);
+            }
+            // 可愛いジューシー調理SE（ジュワッ＆ポコッ）
+            playCuteCook() {
+                this.playTone(587.33, 'sine', 0.07, 0.11);
+                this.playTone(880, 'triangle', 0.09, 0.09, 0.03);
+                this.playTone(1174.66, 'sine', 0.08, 0.06, 0.06);
+                // ホワイトノイズで可愛いジュージュー音
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                try {
+                    const bufSize = Math.floor(this.ctx.sampleRate * 0.09);
+                    const buffer = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+                    const noise = this.ctx.createBufferSource();
+                    const filter = this.ctx.createBiquadFilter();
+                    const gain = this.ctx.createGain();
+                    noise.buffer = buffer;
+                    filter.type = 'bandpass';
+                    filter.frequency.value = 3200;
+                    gain.gain.setValueAtTime(0.05, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.09);
+                    noise.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    noise.start();
+                } catch (e) {}
+            }
+            // 可愛いドアチャイムSE（カランコロン♪）
+            playDoorChime() {
+                this.playTone(1046.50, 'sine', 0.18, 0.07, 0);
+                this.playTone(1318.51, 'sine', 0.22, 0.07, 0.09);
+                this.playTone(783.99, 'sine', 0.25, 0.06, 0.18);
+            }
+            playCoin() {
+                this.playTone(987.77, 'sine', 0.1, 0.12);
+                this.playTone(1318.51, 'sine', 0.22, 0.12, 0.07);
+            }
+            playLevelUp() {
+                [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+                    this.playTone(f, 'triangle', 0.18, 0.13, i * 0.07);
+                });
+            }
+            playAlert() {
+                this.playTone(320, 'sawtooth', 0.14, 0.12);
+                this.playTone(240, 'sawtooth', 0.2, 0.12, 0.12);
+            }
+        }
+        const sound = new SoundEffects();
+
+        // ==========================================
+        // 2. ゲームデータ定義
+        // ==========================================
+        const RANKS = [
+            { name: '屋台の見習い', minEarned: 0 },
+            { name: '街角の小さなカフェ', minEarned: 250 },
+            { name: '評判の洋食ビストロ', minEarned: 2000 },
+            { name: '行列のできる名店', minEarned: 15000 },
+            { name: '王宮御用達レストラン', minEarned: 100000 },
+            { name: '伝説の三つ星グランメゾン', minEarned: 750000 }
+        ];
+
+        const KITCHEN_THEMES = [
+            { minAch: 0, title: '背景Lv.1：見習いウッドキッチン', icon: '🏠', bodyClass: 'theme-0', stageClass: '' },
+            { minAch: 2, title: '背景Lv.2：街角のレンガカフェ', icon: '🧱', bodyClass: 'theme-1', stageClass: 'stage-1' },
+            { minAch: 4, title: '背景Lv.3：白亜のマーブルビストロ', icon: '🏛️', bodyClass: 'theme-2', stageClass: 'stage-2' },
+            { minAch: 6, title: '背景Lv.4：王宮のローズゴールド厨房', icon: '👑', bodyClass: 'theme-3', stageClass: 'stage-3' },
+            { minAch: 8, title: '背景Lv.5：銀河の星空レストラン', icon: '🌌', bodyClass: 'theme-4', stageClass: 'stage-4' },
+            { minAch: 10, title: '背景Lv.6：伝説の黄金神殿キッチン', icon: '✨', bodyClass: 'theme-5', stageClass: 'stage-5' }
+        ];
+
+        const FACILITIES_DATA = [
+            {
+                id: 'toaster',
+                name: '最新スチームトースター',
+                desc: '香ばしいトーストを自動で焼き上げる',
+                baseCost: 15,
+                baseCps: 1,
+                svg: `<svg class="w-9 h-9" viewBox="0 0 48 48"><rect x="8" y="16" width="32" height="22" rx="5" fill="#E57373" stroke="#8E2424" stroke-width="2"/><rect x="14" y="10" width="8" height="8" rx="2" fill="#FFE082"/><rect x="26" y="10" width="8" height="8" rx="2" fill="#FFE082"/><circle cx="35" cy="25" r="2.5" fill="#FFF"/></svg>`
+            },
+            {
+                id: 'part_timer',
+                name: '元気なアルバイト店員',
+                desc: '笑顔の接客と下ごしらえで回転率アップ',
+                baseCost: 100,
+                baseCps: 6,
+                svg: `<svg class="w-9 h-9" viewBox="0 0 48 48"><circle cx="24" cy="18" r="9" fill="#FFCCBC"/><path d="M12 40 C12 31, 36 31, 36 40" fill="#42A5F5"/><path d="M16 12 Q24 6 32 12" stroke="#FFF" stroke-width="4" stroke-linecap="round"/></svg>`
+            },
+            {
+                id: 'oven',
+                name: '本格石窯ピッツァオーブン',
+                desc: '高温の遠赤外線で絶品料理を次々量産',
+                baseCost: 650,
+                baseCps: 32,
+                svg: `<svg class="w-9 h-9" viewBox="0 0 48 48"><path d="M8 38 V22 C8 12, 40 12, 40 22 V38 Z" fill="#A1887F" stroke="#5D4037" stroke-width="2"/><path d="M16 38 V27 C16 21, 32 21, 32 27 V38 Z" fill="#FF7043"/></svg>`
+            },
+            {
+                id: 'sushi_bot',
+                name: '高速寿司握りロボット',
+                desc: '精密アームで毎秒完璧な一貫を仕上げる',
+                baseCost: 3500,
+                baseCps: 150,
+                svg: `<svg class="w-9 h-9" viewBox="0 0 48 48"><rect x="12" y="12" width="24" height="20" rx="4" fill="#90CAF9" stroke="#1565C0" stroke-width="2"/><circle cx="19" cy="21" r="2.5" fill="#1A237E"/><circle cx="29" cy="21" r="2.5" fill="#1A237E"/><rect x="18" y="34" width="12" height="5" rx="2" fill="#EF5350"/></svg>`
+            },
+            {
+                id: 'french_chef',
+                name: '三つ星フレンチ総料理長',
+                desc: '芸術的なコース料理で客単価を一気に引き上げる',
+                baseCost: 18000,
+                baseCps: 720,
+                svg: `<svg class="w-9 h-9" viewBox="0 0 48 48"><path d="M15 14 C12 9, 20 6, 24 9 C28 6, 36 9, 33 14 Z" fill="#FFF" stroke="#BDBDBD" stroke-width="1.5"/><circle cx="24" cy="21" r="8" fill="#FFCCBC"/><path d="M11 41 C11 31, 37 31, 37 41" fill="#2C1810"/></svg>`
+            },
+            {
+                id: 'space_plant',
+                name: '分子ガストロノミー工房',
+                desc: '最先端の調理科学で究極の美食を無限生成',
+                baseCost: 95000,
+                baseCps: 3600,
+                svg: `<svg class="w-9 h-9" viewBox="0 0 48 48"><circle cx="24" cy="24" r="14" fill="#7E57C2" stroke="#311B92" stroke-width="2"/><ellipse cx="24" cy="24" rx="20" ry="6" fill="none" stroke="#FFD54F" stroke-width="2" transform="rotate(-20 24 24)"/></svg>`
+            }
+        ];
+
+        const UPGRADES_DATA = [
+            { id: 'knife_1', name: '特注ダマスカス包丁', desc: '1タップの調理売上が 2倍 になる', cost: 80, type: 'click', multiplier: 2, icon: '🔪' },
+            { id: 'toaster_boost', name: '北海道産プレミアムバター', desc: 'トースターの生産量が 2倍 になる', cost: 200, type: 'facility', targetId: 'toaster', multiplier: 2, icon: '🧈' },
+            { id: 'knife_2', name: '秘伝の黄金スパイス調合', desc: '1タップの調理売上が 2.5倍 になる', cost: 850, type: 'click', multiplier: 2.5, icon: '✨' },
+            { id: 'staff_boost', name: 'バリスタ＆接客研修', desc: 'アルバイト店員の売上が 2倍 になる', cost: 1600, type: 'facility', targetId: 'part_timer', multiplier: 2, icon: '☕' },
+            { id: 'global_1', name: 'グルメ雑誌の表紙特集', desc: 'お店全体の売上が 1.5倍 になる', cost: 6000, type: 'global', multiplier: 1.5, icon: '📰' },
+            { id: 'oven_boost', name: '厳選ナポリ産モッツァレラ', desc: '石窯ピッツァオーブンの売上が 2倍 になる', cost: 12000, type: 'facility', targetId: 'oven', multiplier: 2, icon: '🧀' },
+            { id: 'knife_3', name: '伝説の竜王フライパン', desc: '1タップの調理売上が 3倍 になる', cost: 45000, type: 'click', multiplier: 3, icon: '🍳' },
+            { id: 'global_2', name: '世界美食グランプリ優勝', desc: 'お店全体の売上が 2倍 になる', cost: 150000, type: 'global', multiplier: 2, icon: '👑' }
+        ];
+
+        const ACHIEVEMENTS_DATA = [
+            { id: 'tap_1', name: 'はじめての一皿', desc: '料理を1回タップして調理する', icon: '🍳', check: s => s.totalTaps >= 1 },
+            { id: 'tap_50', name: '熟練のフライパン捌き', desc: '料理を累計50回タップする', icon: '🔥', check: s => s.totalTaps >= 50 },
+            { id: 'money_100', name: '初任給の喜び', desc: '累計売上が ¥100 に到達する', icon: '💰', check: s => s.totalEarned >= 100 },
+            { id: 'money_5000', name: '繁盛店の仲間入り', desc: '累計売上が ¥5,000 に到達する', icon: '🏪', check: s => s.totalEarned >= 5000 },
+            { id: 'money_100k', name: '美食王への道', desc: '累計売上が ¥100,000 に到達する', icon: '💎', check: s => s.totalEarned >= 100000 },
+            { id: 'staff_5', name: '頼れるキッチンチーム', desc: 'スタッフ・設備を合計5個導入する', icon: '👨‍🍳', check: s => Object.values(s.facilities).reduce((a, b) => a + b, 0) >= 5 },
+            { id: 'staff_20', name: '巨大フードファクトリー', desc: 'スタッフ・設備を合計20個導入する', icon: '🏭', check: s => Object.values(s.facilities).reduce((a, b) => a + b, 0) >= 20 },
+            { id: 'upgrade_3', name: 'こだわりレシピ研究家', desc: 'レシピ強化を3個購入する', icon: '📖', check: s => s.upgrades.length >= 3 },
+            { id: 'crisis_3', name: 'ピンチをチャンスに', desc: '焦げリカバリーやクレーム対応を3回成功させる', icon: '🛡️', check: s => (s.crisisSolved || 0) >= 3 },
+            { id: 'shop_3', name: '目利きバイヤー', desc: 'スーパーへ買い出しに3回行く', icon: '🛒', check: s => (s.shoppingTrips || 0) >= 3 }
+        ];
+
+        const COMPLAINT_RECIPES = [
+            {
+                message: '「料理が冷めているぞ！熱々に作り直してくれ！」',
+                name: '緊急温め直し＆仕上げ',
+                steps: [
+                    { id: 'fire', emoji: '🔥', label: '強火点火' },
+                    { id: 'pan', emoji: '🍳', label: 'ソテー調理' },
+                    { id: 'steam', emoji: '♨️', label: '熱々スチーム' },
+                    { id: 'plate', emoji: '🍽️', label: '盛り付け提供' }
+                ]
+            },
+            {
+                message: '「注文と違うバーガーが来たぞ！すぐ作り直せ！」',
+                name: '特製バーガー即席リメイク',
+                steps: [
+                    { id: 'lettuce', emoji: '🥬', label: 'シャキシャキ野菜' },
+                    { id: 'tomato', emoji: '🍅', label: '完熟トマト' },
+                    { id: 'meat', emoji: '🍖', label: 'ジューシーパテ' },
+                    { id: 'bun', emoji: '🍞', label: 'バンズ仕上げ' }
+                ]
+            },
+            {
+                message: '「待ち時間が長すぎる！スピード仕上げで頼む！」',
+                name: 'スピード調味＆盛り付け',
+                steps: [
+                    { id: 'knife', emoji: '🔪', label: '高速カット' },
+                    { id: 'salt', emoji: '🧂', label: '秘伝の塩胡椒' },
+                    { id: 'herb', emoji: '🌿', label: '香りハーブ' },
+                    { id: 'sparkle', emoji: '✨', label: '黄金ソース' }
+                ]
+            }
+        ];
+
+        const GROCERY_ITEMS = [
+            { id: 'egg', emoji: '🥚', name: '特選たまご', aisle: '2番通路' },
+            { id: 'meat', emoji: '🥩', name: '国産和牛', aisle: '2番通路' },
+            { id: 'veg', emoji: '🥬', name: '朝採れ野菜', aisle: '1番通路' },
+            { id: 'tomato', emoji: '🍅', name: '完熟トマト', aisle: '1番通路' },
+            { id: 'fish', emoji: '🐟', name: '直送鮮魚', aisle: '3番通路' },
+            { id: 'milk', emoji: '🥛', name: '濃厚ミルク', aisle: '3番通路' },
+            { id: 'cheese', emoji: '🧀', name: '熟成チーズ', aisle: '3番通路' },
+            { id: 'butter', emoji: '🧈', name: '発酵バター', aisle: '3番通路' }
+        ];
+
+        // ==========================================
+        // 3. ゲーム状態管理
+        // ==========================================
+        let gameState = {
+            money: 0,
+            totalEarned: 0,
+            totalTaps: 0,
+            facilities: {},
+            upgrades: [],
+            achievements: [],
+            ingredientStock: 100,
+            crisisSolved: 0,
+            shoppingTrips: 0
+        };
+
+        FACILITIES_DATA.forEach(f => gameState.facilities[f.id] = 0);
+
+        let activeTab = 'facilities';
+        let currentRankIndex = 0;
+        let isGameStarted = false;
+        let burntRecoveryTaps = 0;
+        let activeComplaint = null;
+        let activePest = null;
+        let shoppingSession = null;
+        let lastRenderedSignature = '';
+        let lastCustomerTier = -1;
+
+        function formatMoney(amount) {
+            const val = Math.floor(Number(amount) || 0);
+            if (val >= 1e12) return '¥' + (val / 1e12).toFixed(2) + '兆';
+            if (val >= 1e8) return '¥' + (val / 1e8).toFixed(2) + '億';
+            if (val >= 1e6) return '¥' + (val / 1e4).toFixed(1) + '万';
+            return '¥' + val.toLocaleString('ja-JP');
+        }
+
+        const financialLogs = [];
+        function recordFinancialEvent(type, label, amountText) {
+            const now = new Date();
+            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+            financialLogs.unshift({ type, label, amountText, timeStr });
+            if (financialLogs.length > 3) financialLogs.pop();
+
+            const listEl = document.getElementById('financial-log-list');
+            if (!listEl) return;
+            listEl.innerHTML = '';
+            financialLogs.forEach(item => {
+                const isProfit = item.type === 'profit';
+                const row = document.createElement('div');
+                row.className = `flex items-center justify-between px-2.5 py-1 rounded-lg border ${
+                    isProfit ? 'bg-emerald-50/90 border-emerald-200 text-emerald-950' : 'bg-rose-50/90 border-rose-200 text-rose-950'
+                }`;
+                row.innerHTML = `
+                    <span class="truncate pr-2"><span class="text-[9px] opacity-60 mr-1">[${item.timeStr}]</span>${isProfit ? '📈' : '📉'} ${item.label}</span>
+                    <span class="font-black shrink-0 ${isProfit ? 'text-emerald-700' : 'text-rose-600'}">${item.amountText}</span>
+                `;
+                listEl.appendChild(row);
+            });
+        }
+
+        const CUSTOMER_CAST = [
+            { avatar: '👧', quote: 'おいしそう〜！', treat: '🍮' },
+            { avatar: '👦', quote: 'おかわり！', treat: '🍔' },
+            { avatar: '👩', quote: 'いい香り♪', treat: '🍝' },
+            { avatar: '🧔', quote: '絶品だな！', treat: '🥩' },
+            { avatar: '👵', quote: 'ほっぺが落ちるよ', treat: '🍰' },
+            { avatar: '🐱', quote: 'ニャ〜ン♪', treat: '🐟' }
+        ];
+
+        function updateCustomerCrowdView(forceRefresh = false) {
+            const stage = document.getElementById('customer-lounge-stage');
+            const countEl = document.getElementById('customer-count-text');
+            const moodBadge = document.getElementById('crowd-mood-badge');
+            if (!stage || !countEl || !moodBadge) return;
+
+            const cps = calculateCPS();
+            const totalFacilities = Object.values(gameState.facilities || {}).reduce((a, b) => a + b, 0);
+            const tier = Math.min(6, Math.max(2, 2 + Math.floor(totalFacilities / 4) + (cps >= 100 ? 1 : 0)));
+
+            if (!forceRefresh && tier === lastCustomerTier) return;
+            lastCustomerTier = tier;
+
+            countEl.textContent = tier;
+            if (tier >= 6) {
+                moodBadge.textContent = '🎉 超満員・大フィーバー！';
+                moodBadge.className = 'bg-amber-100 text-amber-900 border border-amber-400 text-[10px] font-black px-2 py-0.5 rounded-full';
+            } else if (tier >= 4) {
+                moodBadge.textContent = '💕 ワイワイ大盛況！';
+                moodBadge.className = 'bg-pink-100 text-pink-800 border border-pink-300 text-[10px] font-black px-2 py-0.5 rounded-full';
+            } else {
+                moodBadge.textContent = '✨ ほのぼの営業中';
+                moodBadge.className = 'bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-black px-2 py-0.5 rounded-full';
+            }
+
+            stage.innerHTML = '';
+            for (let i = 0; i < tier; i++) {
+                const guest = CUSTOMER_CAST[i % CUSTOMER_CAST.length];
+                const animClass = i % 2 === 0 ? 'customer-happy-bob' : 'customer-happy-bob-delay';
+                const seat = document.createElement('div');
+                seat.className = `flex flex-col items-center relative ${animClass}`;
+                seat.innerHTML = `
+                    <span class="heart-float text-xs absolute -top-4 right-0 pointer-events-none" style="animation-delay:${i * 0.35}s">💖</span>
+                    <div class="bg-white/95 text-[#2C1810] text-[9px] font-black px-1.5 py-0.5 rounded-full border border-[#DEC9AE] shadow-2xs mb-0.5 whitespace-nowrap">
+                        ${guest.quote}
+                    </div>
+                    <div class="flex items-end gap-0.5">
+                        <span class="text-2xl sm:text-3xl drop-shadow-xs">${guest.avatar}</span>
+                        <span class="text-sm mb-0.5">${guest.treat}</span>
+                    </div>
+                `;
+                stage.appendChild(seat);
+            }
+        }
+
+        // 達成通知トースト表示
+        let toastTimeout = null;
+        function showAchievementToast(icon, subtitle, title) {
+            const toast = document.getElementById('achievement-toast');
+            document.getElementById('toast-icon').textContent = icon;
+            document.getElementById('toast-subtitle').textContent = subtitle;
+            document.getElementById('toast-title').textContent = title;
+            toast.classList.remove('opacity-0', '-translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-4');
+            }, 3200);
+        }
+
+        // ==========================================
+        // 4. 難易度＆お邪魔ギミック制御
+        // ==========================================
+        function getDifficultyLevel() {
+            const totalFacilityLv = Object.values(gameState.facilities || {}).reduce((a, b) => a + b, 0);
+            const rawLv = 1 + currentRankIndex + Math.floor(totalFacilityLv / 6);
+            return Math.min(10, Math.max(1, rawLv));
+        }
+
+        function getDifficultyParams() {
+            const lv = getDifficultyLevel();
+            return {
+                level: lv,
+                burnChance: Math.min(0.14, 0.06 + (lv - 1) * 0.009),
+                complaintChance: Math.min(0.075, 0.035 + (lv - 1) * 0.0045),
+                minigameTime: Math.max(5.2, 8.0 - (lv - 1) * 0.3),
+                stockDrainMult: 1 + (lv - 1) * 0.09,
+                shoppingItemCount: lv >= 6 ? 6 : lv >= 3 ? 5 : 4,
+                pestChance: lv >= 3 ? Math.min(0.055, 0.02 + (lv - 3) * 0.005) : 0
+            };
+        }
+
+        function triggerKitchenPest() {
+            if (activePest || !isGameStarted) return;
+            const pests = [
+                { emoji: '🪰', name: '腹ペコハエの大群', desc: '厨房を飛び回っている！（売上 -30% 低下中）' },
+                { emoji: '🐭', name: 'つまみ食いネズミ', desc: '食材を狙っている！（売上 -30% 低下中）' },
+                { emoji: '💨', name: '換気扇の煙詰まり', desc: '煙が充満している！（売上 -30% 低下中）' }
+            ];
+            const picked = pests[Math.floor(Math.random() * pests.length)];
+            activePest = picked;
+            sound.playAlert();
+            document.getElementById('pest-emoji').textContent = picked.emoji;
+            document.getElementById('pest-text').textContent = `${picked.name}：${picked.desc}`;
+            document.getElementById('pest-alert-box').classList.remove('hidden');
+            showAchievementToast(picked.emoji, 'KITCHEN INTRUDER!', `${picked.name}が出現！ボタンで追い払おう！`);
+            updateUI();
+        }
+
+        function shooKitchenPest() {
+            if (!activePest) return;
+            const pestName = activePest.name;
+            activePest = null;
+            document.getElementById('pest-alert-box').classList.add('hidden');
+            sound.playLevelUp();
+            const bonus = Math.max(10, calculateClickPower() * 2);
+            gameState.money += bonus;
+            gameState.totalEarned += bonus;
+            showAchievementToast('✨', 'CLEAN KITCHEN!', `${pestName}を撃退！衛生ボーナス +${formatMoney(bonus)}！`);
+            recordFinancialEvent('profit', `${pestName}撃退ボーナス`, `+${formatMoney(bonus)}`);
+            updateUI();
+        }
+
+        document.getElementById('shoo-pest-btn').addEventListener('click', shooKitchenPest);
+
+        // ==========================================
+        // 5. 売上計算ロジック
+        // ==========================================
+        function getFacilityCost(facility) {
+            const count = gameState.facilities[facility.id] || 0;
+            return Math.floor(facility.baseCost * Math.pow(1.15, count));
+        }
+
+        function calculateCPS() {
+            let totalCps = 0;
+            let globalMult = 1;
+            UPGRADES_DATA.forEach(u => {
+                if (gameState.upgrades.includes(u.id) && u.type === 'global') {
+                    globalMult *= u.multiplier;
+                }
+            });
+
+            FACILITIES_DATA.forEach(f => {
+                const count = gameState.facilities[f.id] || 0;
+                if (count > 0) {
+                    let itemMult = 1;
+                    UPGRADES_DATA.forEach(u => {
+                        if (gameState.upgrades.includes(u.id) && u.type === 'facility' && u.targetId === f.id) {
+                            itemMult *= u.multiplier;
+                        }
+                    });
+                    totalCps += f.baseCps * count * itemMult;
+                }
+            });
+
+            const pestMult = activePest ? 0.7 : 1.0;
+            return totalCps * globalMult * pestMult;
+        }
+
+        function calculateClickPower() {
+            let power = 1;
+            UPGRADES_DATA.forEach(u => {
+                if (gameState.upgrades.includes(u.id) && u.type === 'click') {
+                    power *= u.multiplier;
+                }
+            });
+            const cpsBonus = Math.floor(calculateCPS() * 0.02);
+            const pestMult = activePest ? 0.7 : 1.0;
+            return Math.max(1, Math.floor((power + cpsBonus) * pestMult));
+        }
+
+        // ==========================================
+        // 6. 実績連動背景テーマ＆UI全体更新
+        // ==========================================
+        function applyKitchenThemeByAchievements() {
+            const unlockedCount = gameState.achievements.length;
+            let currentTheme = KITCHEN_THEMES[0];
+            for (let i = KITCHEN_THEMES.length - 1; i >= 0; i--) {
+                if (unlockedCount >= KITCHEN_THEMES[i].minAch) {
+                    currentTheme = KITCHEN_THEMES[i];
+                    break;
+                }
+            }
+            document.body.className = `${currentTheme.bodyClass} text-[#2C1810] min-h-screen flex flex-col overflow-x-hidden`;
+            const stageCard = document.getElementById('kitchen-stage-card');
+            stageCard.className = `lg:col-span-6 marble-surface ${currentTheme.stageClass} rounded-3xl p-4 sm:p-5 border-2 border-[#D4B48C] shadow-xl flex flex-col items-center relative overflow-hidden`;
+
+            const badge = document.getElementById('kitchen-theme-badge');
+            badge.innerHTML = `<span>${currentTheme.icon}</span> ${currentTheme.title}`;
+        }
+
+        function updateUI() {
+            const cps = calculateCPS();
+            const clickPower = calculateClickPower();
+            const diff = getDifficultyParams();
+
+            const diffBadge = document.getElementById('difficulty-level-badge');
+            if (diffBadge) {
+                const label = diff.level >= 7 ? '激忙・修羅場' : diff.level >= 4 ? '繁盛・お邪魔あり' : diff.level >= 2 ? 'やや忙しい' : '通常';
+                diffBadge.textContent = `🔥 忙しさ Lv.${diff.level} (${label})`;
+            }
+
+            document.getElementById('money-display').textContent = formatMoney(gameState.money);
+            document.getElementById('cps-display').textContent = `${formatMoney(cps)} / 秒`;
+            document.getElementById('click-power-display').textContent = formatMoney(clickPower);
+
+            // 店舗ランク計算
+            let newRankIdx = 0;
+            for (let i = RANKS.length - 1; i >= 0; i--) {
+                if (gameState.totalEarned >= RANKS[i].minEarned) {
+                    newRankIdx = i;
+                    break;
+                }
+            }
+            if (newRankIdx > currentRankIndex) {
+                currentRankIndex = newRankIdx;
+                sound.playLevelUp();
+                showAchievementToast('🎖️', 'STORE RANK UP!', `店舗ランクが「${RANKS[currentRankIndex].name}」に昇格！`);
+            }
+            document.getElementById('rank-badge').textContent = RANKS[currentRankIndex].name;
+
+            // 店舗ランクに応じた看板メニュー名の進化表示
+            const dishTitles = [
+                '特選厚切りサーロイン＆目玉焼き',
+                '熟成デミグラスステーキ鉄板焼き',
+                '黒毛和牛フィレとトリュフバター',
+                '特選A5サーロイン＆フォアグラ添え',
+                '王宮秘伝ロッシーニ風ステーキ',
+                '伝説の黄金和牛グランメゾン仕立て'
+            ];
+            const dishTitleEl = document.getElementById('current-dish-title');
+            if (dishTitleEl) {
+                dishTitleEl.textContent = dishTitles[currentRankIndex] || dishTitles[0];
+            }
+
+            const nextRank = RANKS[currentRankIndex + 1];
+            if (nextRank) {
+                const prevMin = RANKS[currentRankIndex].minEarned;
+                const progress = Math.min(100, Math.max(0, ((gameState.totalEarned - prevMin) / (nextRank.minEarned - prevMin)) * 100));
+                document.getElementById('next-rank-name').textContent = nextRank.name;
+                document.getElementById('rank-progress-text').textContent = `${Math.floor(progress)}%`;
+                document.getElementById('rank-progress-bar').style.width = `${progress}%`;
+            } else {
+                document.getElementById('next-rank-name').textContent = '最高ランク達成！';
+                document.getElementById('rank-progress-text').textContent = 'MAX';
+                document.getElementById('rank-progress-bar').style.width = '100%';
+            }
+
+            // 食材ストックゲージ更新
+            const stock = Math.max(0, Math.min(100, gameState.ingredientStock || 0));
+            const stockText = document.getElementById('stock-percent-text');
+            const stockBar = document.getElementById('stock-bar');
+            const shopBtnLabel = document.getElementById('shopping-btn-label');
+            stockText.textContent = `${Math.ceil(stock)}%`;
+            stockBar.style.width = `${stock}%`;
+
+            if (stock <= 0) {
+                stockText.className = 'text-red-600 font-black animate-pulse';
+                stockBar.className = 'h-full bg-red-600 rounded-full transition-all duration-200';
+                shopBtnLabel.textContent = '🚨 材料切れ！今すぐスーパーへ買い出しに行く！';
+            } else if (stock <= 25) {
+                stockText.className = 'text-amber-600 font-black';
+                stockBar.className = 'h-full bg-gradient-to-r from-amber-500 to-orange-500 rounded-full transition-all duration-200';
+                shopBtnLabel.textContent = '⚠️ 食材ピンチ！スーパーへ買い出しに行く！';
+            } else {
+                stockText.className = 'text-emerald-700 font-black';
+                stockBar.className = 'h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-200';
+                shopBtnLabel.textContent = 'スーパーへ買い出しに行く！（食材補充）';
+            }
+
+            // 焦げつきビジュアル更新
+            const normalPan = document.getElementById('pan-normal-visual');
+            const burntPan = document.getElementById('pan-burnt-visual');
+            const caption = document.getElementById('cook-status-caption');
+            if (burntRecoveryTaps > 0) {
+                normalPan.classList.add('hidden');
+                burntPan.classList.remove('hidden');
+                document.getElementById('burnt-taps-left').textContent = burntRecoveryTaps;
+                caption.textContent = '🔥 焦げつき発生！素早く連打して換気しよう！';
+                caption.className = 'text-xs font-black text-red-600 mb-2 animate-pulse';
+            } else if (stock <= 0) {
+                normalPan.classList.remove('hidden');
+                burntPan.classList.add('hidden');
+                caption.textContent = '🧺 材料切れ！タップまたは上のボタンでスーパーへ！';
+                caption.className = 'text-xs font-black text-amber-700 mb-2';
+            } else {
+                normalPan.classList.remove('hidden');
+                burntPan.classList.add('hidden');
+                caption.textContent = 'フライパンをタップして調理スタート！';
+                caption.className = 'text-xs font-black text-[#6E4730] mb-2';
+            }
+
+            // 実績解除チェック
+            let newlyUnlocked = false;
+            ACHIEVEMENTS_DATA.forEach(ach => {
+                if (!gameState.achievements.includes(ach.id) && ach.check(gameState)) {
+                    gameState.achievements.push(ach.id);
+                    newlyUnlocked = true;
+                    sound.playLevelUp();
+                    showAchievementToast(ach.icon, 'ACHIEVEMENT UNLOCKED!', `実績「${ach.name}」解除！お店が進化！`);
+                    recordFinancialEvent('profit', `実績達成：${ach.name}`, '背景グレードUP');
+                }
+            });
+            if (newlyUnlocked) {
+                applyKitchenThemeByAchievements();
+            }
+
+            updateCustomerCrowdView();
+
+            document.getElementById('ach-count').textContent = gameState.achievements.length;
+            document.getElementById('ach-total').textContent = ACHIEVEMENTS_DATA.length;
+
+            // レシピ強化購入可能バッジ
+            const canBuyAnyUpgrade = UPGRADES_DATA.some(u => !gameState.upgrades.includes(u.id) && gameState.money >= u.cost);
+            const upgBadge = document.getElementById('upgrade-badge');
+            if (canBuyAnyUpgrade) {
+                upgBadge.classList.remove('hidden');
+            } else {
+                upgBadge.classList.add('hidden');
+            }
+
+            // ショップリストの再描画（状態変化時のみ再構築してホバーガタつきを防止）
+            const sig = `${activeTab}|${gameState.achievements.length}|${gameState.upgrades.join(',')}|` +
+                FACILITIES_DATA.map(f => `${gameState.facilities[f.id]}:${gameState.money >= getFacilityCost(f)}`).join(';') + '|' +
+                UPGRADES_DATA.map(u => `${gameState.money >= u.cost}`).join(';');
+            if (sig !== lastRenderedSignature) {
+                lastRenderedSignature = sig;
+                renderShopList();
+            }
+        }
+
+        // ==========================================
+        // 7. ショップ＆実績リスト描画
+        // ==========================================
+        function renderShopList() {
+            const container = document.getElementById('shop-list-container');
+            container.innerHTML = '';
+
+            if (activeTab === 'facilities') {
+                FACILITIES_DATA.forEach(f => {
+                    const count = gameState.facilities[f.id] || 0;
+                    const cost = getFacilityCost(f);
+                    const canAfford = gameState.money >= cost;
+
+                    const btn = document.createElement('button');
+                    btn.disabled = !canAfford;
+                    btn.className = `w-full text-left p-3 rounded-2xl bistro-card flex items-center justify-between gap-3 ${canAfford ? 'cursor-pointer' : 'opacity-60 cursor-not-allowed'}`;
+                    btn.innerHTML = `
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-12 h-12 rounded-xl bg-[#EFE4D4] border border-[#D4B48C] flex items-center justify-center shrink-0">
+                                ${f.svg}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="font-black text-xs sm:text-sm text-[#2C1810] truncate">${f.name}</span>
+                                    <span class="bg-[#2C1810] text-[#FFD54F] text-[10px] font-black px-2 py-0.5 rounded-full shrink-0">Lv.${count}</span>
+                                </div>
+                                <p class="text-[11px] text-[#6E4730] truncate">${f.desc}</p>
+                                <p class="text-[11px] font-black text-emerald-700 mt-0.5">+${formatMoney(f.baseCps)} / 秒</p>
+                            </div>
+                        </div>
+                        <div class="shrink-0 text-right">
+                            <span class="inline-block px-3 py-1.5 rounded-xl font-black text-xs ${canAfford ? 'bg-[#D84315] text-white shadow' : 'bg-[#D7CCC8] text-[#6D4C41]'}">
+                                ${formatMoney(cost)}
+                            </span>
+                        </div>
+                    `;
+                    btn.addEventListener('click', () => {
+                        if (gameState.money >= cost) {
+                            gameState.money -= cost;
+                            gameState.facilities[f.id] = count + 1;
+                            sound.playCoin();
+                            lastRenderedSignature = '';
+                            updateUI();
+                        }
+                    });
+                    container.appendChild(btn);
+                });
+            } else if (activeTab === 'upgrades') {
+                UPGRADES_DATA.forEach(u => {
+                    const owned = gameState.upgrades.includes(u.id);
+                    const canAfford = !owned && gameState.money >= u.cost;
+
+                    const btn = document.createElement('button');
+                    btn.disabled = owned || !canAfford;
+                    btn.className = `w-full text-left p-3 rounded-2xl bistro-card flex items-center justify-between gap-3 ${owned ? 'bg-emerald-50/70 border-emerald-300 opacity-85' : canAfford ? 'cursor-pointer' : 'opacity-60 cursor-not-allowed'}`;
+                    btn.innerHTML = `
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-xl bg-[#FFF3E0] border border-[#F5CBA7] flex items-center justify-center text-2xl shrink-0">
+                                ${u.icon}
+                            </div>
+                            <div class="min-w-0">
+                                <p class="font-black text-xs sm:text-sm text-[#2C1810] truncate">${u.name}</p>
+                                <p class="text-[11px] text-[#6E4730]">${u.desc}</p>
+                            </div>
+                        </div>
+                        <div class="shrink-0">
+                            ${owned
+                                ? '<span class="px-2.5 py-1 rounded-xl bg-emerald-600 text-white font-black text-xs">習得済</span>'
+                                : `<span class="inline-block px-3 py-1.5 rounded-xl font-black text-xs ${canAfford ? 'bg-[#D84315] text-white shadow' : 'bg-[#D7CCC8] text-[#6D4C41]'}">${formatMoney(u.cost)}</span>`
+                            }
+                        </div>
+                    `;
+                    btn.addEventListener('click', () => {
+                        if (!owned && gameState.money >= u.cost) {
+                            gameState.money -= u.cost;
+                            gameState.upgrades.push(u.id);
+                            sound.playLevelUp();
+                            lastRenderedSignature = '';
+                            updateUI();
+                        }
+                    });
+                    container.appendChild(btn);
+                });
+            } else if (activeTab === 'achievements') {
+                ACHIEVEMENTS_DATA.forEach(ach => {
+                    const unlocked = gameState.achievements.includes(ach.id);
+                    const div = document.createElement('div');
+                    div.className = `p-3 rounded-2xl border flex items-center gap-3 ${unlocked ? 'bg-gradient-to-r from-[#FFF8E1] to-[#FFFDF9] border-[#F5C563] shadow-xs' : 'bg-[#EFEBE9]/70 border-[#D7CCC8] opacity-65'}`;
+                    div.innerHTML = `
+                        <div class="w-11 h-11 rounded-xl ${unlocked ? 'bg-[#2C1810] text-[#FFD54F]' : 'bg-[#D7CCC8] text-gray-500'} flex items-center justify-center text-2xl shrink-0">
+                            ${unlocked ? ach.icon : '🔒'}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <p class="font-black text-xs sm:text-sm text-[#2C1810] truncate">${ach.name}</p>
+                                ${unlocked ? '<span class="text-[10px] font-black text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full shrink-0">達成済</span>' : ''}
+                            </div>
+                            <p class="text-[11px] text-[#6E4730]">${ach.desc}</p>
+                        </div>
+                    `;
+                    container.appendChild(div);
+                });
+            } else if (activeTab === 'ranking') {
+                // 全ユーザーの累計売上ランキング表示（加点要素）
+                const headerCard = document.createElement('div');
+                headerCard.className = 'p-3 rounded-2xl bg-gradient-to-r from-[#2C1810] to-[#4E2C1E] text-[#FFD54F] flex items-center justify-between';
+                headerCard.innerHTML = `
+                    <div>
+                        <p class="text-xs font-black">👑 全国シェフ累計売上ランキング</p>
+                        <p class="text-[10px] text-[#FFE082]">ログインして保存するとランキングに自動掲載！</p>
+                    </div>
+                    <button id="refresh-ranking-btn" class="px-2.5 py-1 rounded-xl bg-[#FFD54F] text-[#2C1810] font-black text-xs cursor-pointer shadow">
+                        🔄 更新
+                    </button>
+                `;
+                container.appendChild(headerCard);
+                headerCard.querySelector('#refresh-ranking-btn').addEventListener('click', () => loadCloudRanking(true));
+
+                if (!isFirebaseReady) {
+                    const info = document.createElement('div');
+                    info.className = 'p-4 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-900 font-bold leading-relaxed';
+                    info.innerHTML = '⚙️ 現在はオフラインモードです。コード上部の <code>defaultFirebaseConfig</code> に自分の Firebase 設定を入れると、Googleログインとランキングが有効になります！';
+                    container.appendChild(info);
+                } else if (rankingList.length === 0) {
+                    const empty = document.createElement('p');
+                    empty.className = 'text-center text-xs text-[#6E4730] py-6 font-bold';
+                    empty.textContent = 'ランキングデータを読み込み中、またはまだ記録がありません。';
+                    container.appendChild(empty);
+                } else {
+                    rankingList.forEach((entry, index) => {
+                        const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `${index + 1}位`;
+                        const isMe = currentUser && entry.uid === currentUser.uid;
+                        const row = document.createElement('div');
+                        row.className = `p-3 rounded-2xl border flex items-center justify-between gap-2 ${
+                            isMe ? 'bg-amber-100/90 border-amber-500 shadow-sm' : 'bg-white border-[#DEC9AE]'
+                        }`;
+                        row.innerHTML = `
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="text-lg font-black w-8 text-center shrink-0">${medal}</span>
+                                <div class="min-w-0">
+                                    <p class="font-black text-xs sm:text-sm text-[#2C1810] truncate">
+                                        ${entry.chefName || '名無しのシェフ'} ${isMe ? '<span class="text-[10px] bg-[#2C1810] text-[#FFD54F] px-1.5 py-0.5 rounded-full">あなた</span>' : ''}
+                                    </p>
+                                    <p class="text-[10px] text-[#6E4730]">ランク：${entry.rankName || '屋台の見習い'} / 実績 ${entry.achievementCount || 0}個</p>
+                                </div>
+                            </div>
+                            <span class="font-black text-xs sm:text-sm text-emerald-700 shrink-0">${formatMoney(entry.totalEarned || 0)}</span>
+                        `;
+                        container.appendChild(row);
+                    });
+                }
+            }
+        }
+
+        // ==========================================
+        // 8. 調理タップ＆パーティクル演出
+        // ==========================================
+        function spawnSparks(container, x, y) {
+            const colors = ['#FFD54F', '#FFB300', '#FF7043', '#FFF59D'];
+            for (let i = 0; i < 7; i++) {
+                const spark = document.createElement('div');
+                spark.className = 'spark-particle';
+                const size = 5 + Math.random() * 5;
+                const angle = (Math.PI * 2 * i) / 7 + (Math.random() - 0.5) * 0.5;
+                const dist = 35 + Math.random() * 45;
+                spark.style.width = `${size}px`;
+                spark.style.height = `${size}px`;
+                spark.style.backgroundColor = colors[i % colors.length];
+                spark.style.left = `${x}px`;
+                spark.style.top = `${y}px`;
+                spark.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+                spark.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+                container.appendChild(spark);
+                setTimeout(() => spark.remove(), 680);
+            }
+        }
+
+        function spawnFloatingText(container, x, y, text, colorClass = 'text-[#FFD54F]') {
+            const el = document.createElement('div');
+            el.className = `floating-text font-black text-base sm:text-lg ${colorClass} bg-[#2C1810]/90 px-2.5 py-0.5 rounded-full border border-[#F5C563]`;
+            el.style.left = `${x}px`;
+            el.style.top = `${y}px`;
+            el.textContent = text;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 920);
+        }
+
+        function handleCook(e) {
+            sound.init();
+            if (!isGameStarted) return;
+
+            const kitchen = document.getElementById('kitchen-stage-card');
+            const rect = kitchen.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            const localX = clientX ? (clientX - rect.left) : rect.width / 2;
+            const localY = clientY ? (clientY - rect.top) : rect.height / 2;
+
+            // 焦げリカバリー中の場合
+            if (burntRecoveryTaps > 0) {
+                burntRecoveryTaps--;
+                sound.playPop();
+                if (burntRecoveryTaps <= 0) {
+                    const bonus = calculateClickPower() * 5;
+                    gameState.money += bonus;
+                    gameState.totalEarned += bonus;
+                    gameState.crisisSolved = (gameState.crisisSolved || 0) + 1;
+                    sound.playLevelUp();
+                    spawnSparks(kitchen, localX, localY);
+                    spawnFloatingText(kitchen, localX, localY, `✨ 香ばしボーナス +${formatMoney(bonus)}`, 'text-emerald-300');
+                    showAchievementToast('✨', 'RECOVERY SUCCESS!', `見事リカバリー！香ばし特別売上 +${formatMoney(bonus)}！`);
+                    recordFinancialEvent('profit', '焦げリカバリー特別売上', `+${formatMoney(bonus)}`);
+                }
+                updateUI();
+                return;
+            }
+
+            // 材料切れチェック
+            if ((gameState.ingredientStock || 0) <= 0) {
+                sound.playAlert();
+                recordFinancialEvent('loss', '食材切れで調理ストップ', '要買い出し');
+                openSupermarketShopping();
+                return;
+            }
+
+            // タップ回数カウント＆難易度に応じた確率で焦げハプニング発生
+            gameState.totalTaps = (gameState.totalTaps || 0) + 1;
+            const diff = getDifficultyParams();
+            if (gameState.totalTaps > 5 && Math.random() < diff.burnChance) {
+                burntRecoveryTaps = 3;
+                sound.playAlert();
+                kitchen.classList.remove('shake-alert');
+                void kitchen.offsetWidth;
+                kitchen.classList.add('shake-alert');
+                showAchievementToast('🔥', 'KITCHEN ACCIDENT!', '火加減を間違えて焦げた！3回タップして換気しよう！');
+                recordFinancialEvent('loss', '料理の焦げつき（調理中断）', '売上 ¥0');
+                updateUI();
+                return;
+            }
+
+            // 通常調理（難易度に応じた食材ストック消費）
+            sound.playCuteCook();
+            spawnSparks(kitchen, localX, localY);
+            gameState.ingredientStock = Math.max(0, (gameState.ingredientStock || 0) - 0.4 * diff.stockDrainMult);
+            const earned = calculateClickPower();
+            gameState.money += earned;
+            gameState.totalEarned += earned;
+            spawnFloatingText(kitchen, localX, localY, `+${formatMoney(earned)}`);
+            updateUI();
+        }
+
+        // ==========================================
+        // 9. クレーム発生＆緊急厨房ミニゲーム（オーバークック風）
+        // ==========================================
+        function triggerComplaint() {
+            if (activeComplaint || !isGameStarted) return;
+            const recipe = COMPLAINT_RECIPES[Math.floor(Math.random() * COMPLAINT_RECIPES.length)];
+            const diff = getDifficultyParams();
+            const reward = Math.max(40, Math.floor(calculateClickPower() * 8 + calculateCPS() * 2.5));
+            const penalty = Math.max(15, Math.floor(gameState.money * 0.12));
+
+            activeComplaint = {
+                recipe,
+                bannerTimer: 12.0,
+                inMinigame: false,
+                maxSec: diff.minigameTime,
+                remainingSec: diff.minigameTime,
+                currentStep: 0,
+                reward,
+                penalty
+            };
+
+            sound.playAlert();
+            document.getElementById('complaint-message').textContent = recipe.message;
+            document.getElementById('complaint-timer-text').textContent = '12.0';
+            document.getElementById('complaint-reward-preview').textContent = `+${formatMoney(reward)}`;
+            document.getElementById('complaint-penalty-preview').textContent = `-${formatMoney(penalty)}`;
+            document.getElementById('complaint-alert-box').classList.remove('hidden');
+        }
+
+        function openOvercookedMinigame() {
+            if (!activeComplaint || shoppingSession) return;
+            sound.init();
+            activeComplaint.inMinigame = true;
+            activeComplaint.currentStep = 0;
+            activeComplaint.remainingSec = activeComplaint.maxSec;
+
+            document.getElementById('complaint-alert-box').classList.add('hidden');
+            document.getElementById('overcooked-modal').classList.remove('hidden');
+            document.getElementById('oc-recipe-name').textContent = activeComplaint.recipe.name;
+            document.getElementById('oc-chef-avatar').style.left = '0%';
+            renderOvercookedBoard();
+        }
+
+        function renderOvercookedBoard() {
+            if (!activeComplaint) return;
+            const steps = activeComplaint.recipe.steps;
+            const cur = activeComplaint.currentStep;
+
+            const stepsEl = document.getElementById('oc-steps-container');
+            stepsEl.innerHTML = '';
+            steps.forEach((st, idx) => {
+                const done = idx < cur;
+                const isNext = idx === cur;
+                const badge = document.createElement('div');
+                badge.className = `px-2.5 py-1.5 rounded-xl border-2 flex items-center gap-1 text-xs font-black transition-all ${
+                    done
+                        ? 'bg-emerald-600 border-emerald-300 text-white opacity-70'
+                        : isNext
+                        ? 'bg-amber-400 border-white text-[#2C1810] scale-105 shadow-lg'
+                        : 'bg-[#2B2F44] border-gray-600 text-gray-300'
+                }`;
+                badge.innerHTML = `<span>${done ? '✅' : st.emoji}</span><span>${st.label}</span>`;
+                stepsEl.appendChild(badge);
+            });
+
+            document.getElementById('oc-status-hint').textContent =
+                cur < steps.length ? `${cur + 1}番目：「${steps[cur].label}」をタップ！` : '完成！！';
+
+            const grid = document.getElementById('oc-stations-grid');
+            grid.innerHTML = '';
+            const shuffled = [...steps].sort(() => Math.random() - 0.5);
+            shuffled.forEach(st => {
+                const btn = document.createElement('button');
+                btn.className = 'py-4 px-3 rounded-2xl bg-[#383E59] hover:bg-[#474F70] active:scale-95 border-2 border-[#646E96] flex flex-col items-center justify-center gap-1 shadow-lg cursor-pointer transition-transform';
+                btn.innerHTML = `
+                    <span class="text-3xl">${st.emoji}</span>
+                    <span class="text-xs sm:text-sm font-black text-white">${st.label}</span>
+                `;
+                btn.addEventListener('click', () => handleStationTap(st.id));
+                grid.appendChild(btn);
+            });
+        }
+
+        function handleStationTap(stationId) {
+            if (!activeComplaint || !activeComplaint.inMinigame) return;
+            const steps = activeComplaint.recipe.steps;
+            const expected = steps[activeComplaint.currentStep];
+            if (!expected) return;
+
+            if (stationId === expected.id) {
+                sound.playPop();
+                activeComplaint.currentStep++;
+                const pct = Math.min(92, (activeComplaint.currentStep / steps.length) * 92);
+                document.getElementById('oc-chef-avatar').style.left = `${pct}%`;
+
+                if (activeComplaint.currentStep >= steps.length) {
+                    const reward = activeComplaint.reward;
+                    activeComplaint = null;
+                    document.getElementById('overcooked-modal').classList.add('hidden');
+                    gameState.money += reward;
+                    gameState.totalEarned += reward;
+                    gameState.crisisSolved = (gameState.crisisSolved || 0) + 1;
+                    sound.playLevelUp();
+                    showAchievementToast('🎉', 'COMPLAINT RESOLVED!', `神対応で満足度MAX！特別チップ +${formatMoney(reward)}！`);
+                    recordFinancialEvent('profit', 'クレーム神対応チップ', `+${formatMoney(reward)}`);
+                    updateUI();
+                } else {
+                    renderOvercookedBoard();
+                }
+            } else {
+                sound.playAlert();
+                activeComplaint.remainingSec = Math.max(0.2, activeComplaint.remainingSec - 1.0);
+                document.getElementById('oc-status-hint').textContent = '⚠️ 手順が違う！-1.0秒ペナルティ！';
+            }
+        }
+
+        function resolveComplaintFailure(reason) {
+            if (!activeComplaint) return;
+            const penalty = Math.min(gameState.money, activeComplaint.penalty);
+            activeComplaint = null;
+            document.getElementById('complaint-alert-box').classList.add('hidden');
+            document.getElementById('overcooked-modal').classList.add('hidden');
+            gameState.money = Math.max(0, gameState.money - penalty);
+            sound.playAlert();
+            showAchievementToast('😭', 'CLAIM FAILED...', `${reason} お詫び代 -${formatMoney(penalty)}`);
+            recordFinancialEvent('loss', `クレーム対応失敗（${reason}）`, `-${formatMoney(penalty)}`);
+            updateUI();
+        }
+
+        // ==========================================
+        // 10. スーパーマーケット買い出しフェーズ
+        // ==========================================
+        function openSupermarketShopping() {
+            if (shoppingSession || (activeComplaint && activeComplaint.inMinigame)) return;
+            sound.init();
+            sound.playDoorChime();
+
+            const diff = getDifficultyParams();
+            const count = diff.shoppingItemCount;
+            const pool = [...GROCERY_ITEMS].sort(() => Math.random() - 0.5);
+            const targets = pool.slice(0, count).map(item => ({ ...item, collected: false }));
+
+            shoppingSession = {
+                targets,
+                shelfItems: [...GROCERY_ITEMS].sort(() => Math.random() - 0.5)
+            };
+
+            document.getElementById('supermarket-modal').classList.remove('hidden');
+            renderSupermarketView();
+        }
+
+        function renderSupermarketView() {
+            if (!shoppingSession) return;
+            const memoEl = document.getElementById('shopping-memo-list');
+            const shelvesEl = document.getElementById('supermarket-shelves-grid');
+            const progressEl = document.getElementById('shopping-progress-text');
+            const checkoutBtn = document.getElementById('shop-checkout-btn');
+
+            const collectedCount = shoppingSession.targets.filter(t => t.collected).length;
+            const totalCount = shoppingSession.targets.length;
+            progressEl.textContent = `${collectedCount} / ${totalCount} 品`;
+
+            memoEl.innerHTML = '';
+            shoppingSession.targets.forEach(t => {
+                const chip = document.createElement('span');
+                chip.className = `px-2.5 py-1 rounded-full text-xs font-black border flex items-center gap-1 ${
+                    t.collected
+                        ? 'bg-emerald-600 text-white border-emerald-700 line-through opacity-75'
+                        : 'bg-white text-[#2C1810] border-amber-400 shadow-2xs'
+                }`;
+                chip.innerHTML = `<span>${t.collected ? '✅' : t.emoji}</span><span>${t.name}</span>`;
+                memoEl.appendChild(chip);
+            });
+
+            shelvesEl.innerHTML = '';
+            shoppingSession.shelfItems.forEach(item => {
+                const targetObj = shoppingSession.targets.find(t => t.id === item.id);
+                const isCollected = targetObj && targetObj.collected;
+                const btn = document.createElement('button');
+                btn.disabled = isCollected;
+                btn.className = `p-2.5 rounded-2xl border-2 flex flex-col items-center text-center transition-all ${
+                    isCollected
+                        ? 'bg-emerald-50 border-emerald-300 opacity-55 cursor-default'
+                        : 'bg-white hover:bg-teal-50 active:scale-95 border-gray-200 hover:border-[#00897B] shadow-xs cursor-pointer'
+                }`;
+                btn.innerHTML = `
+                    <span class="text-[9px] font-black text-[#00796B] bg-teal-50 px-1.5 py-0.5 rounded mb-1">${item.aisle}</span>
+                    <span class="text-3xl mb-1">${item.emoji}</span>
+                    <span class="text-xs font-black text-[#2C1810]">${item.name}</span>
+                `;
+                btn.addEventListener('click', () => handleGroceryPick(item.id));
+                shelvesEl.appendChild(btn);
+            });
+
+            if (collectedCount >= totalCount) {
+                checkoutBtn.disabled = false;
+                checkoutBtn.className = 'flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-[#2C1810] font-black text-xs sm:text-sm shadow-lg cursor-pointer animate-bounce';
+                checkoutBtn.textContent = '✨ レジでお会計してキッチンへ戻る！（食材100%補充）';
+            } else {
+                checkoutBtn.disabled = true;
+                checkoutBtn.className = 'flex-1 py-2.5 px-4 rounded-xl bg-gray-300 text-gray-500 font-black text-xs sm:text-sm cursor-not-allowed';
+                checkoutBtn.textContent = `あと ${totalCount - collectedCount} 品カゴに入れよう！`;
+            }
+        }
+
+        function handleGroceryPick(itemId) {
+            if (!shoppingSession) return;
+            const target = shoppingSession.targets.find(t => t.id === itemId && !t.collected);
+            if (target) {
+                target.collected = true;
+                sound.playPop();
+                // 忙しさLv.5以上ではライバル客による棚シャッフルお邪魔が発生することがある
+                if (getDifficultyLevel() >= 5 && Math.random() < 0.35) {
+                    shoppingSession.shelfItems.sort(() => Math.random() - 0.5);
+                }
+                renderSupermarketView();
+            } else {
+                sound.playAlert();
+                showAchievementToast('📝', 'NOT ON MEMO', 'それは買い物メモに載っていない食材です！');
+            }
+        }
+
+        function finishSupermarketShopping() {
+            if (!shoppingSession) return;
+            const allDone = shoppingSession.targets.every(t => t.collected);
+            if (!allDone) return;
+
+            shoppingSession = null;
+            document.getElementById('supermarket-modal').classList.add('hidden');
+            gameState.ingredientStock = 100;
+            gameState.shoppingTrips = (gameState.shoppingTrips || 0) + 1;
+
+            const bonus = Math.max(25, calculateClickPower() * 4);
+            gameState.money += bonus;
+            gameState.totalEarned += bonus;
+
+            sound.playCoin();
+            showAchievementToast('🧺', 'STOCK FULL 100%!', `新鮮食材を仕入れ完了！仕入れボーナス +${formatMoney(bonus)}！`);
+            recordFinancialEvent('profit', '新鮮食材仕入れボーナス', `+${formatMoney(bonus)}`);
+            updateUI();
+        }
+
+        // ==========================================
+        // 11. メインゲームループ＆クラウド（Firestore）保存・読み込み
+        // ==========================================
+        let lastFrameTime = performance.now();
+        function gameLoop(now) {
+            const dt = Math.min(0.5, (now - lastFrameTime) / 1000);
+            lastFrameTime = now;
+
+            if (isGameStarted) {
+                const cps = calculateCPS();
+                if (cps > 0 && (gameState.ingredientStock || 0) > 0 && !shoppingSession) {
+                    const diff = getDifficultyParams();
+                    const earned = cps * dt;
+                    gameState.money += earned;
+                    gameState.totalEarned += earned;
+                    gameState.ingredientStock = Math.max(0, gameState.ingredientStock - 0.5 * diff.stockDrainMult * dt);
+                    updateUI();
+                }
+
+                if (activeComplaint) {
+                    if (activeComplaint.inMinigame) {
+                        activeComplaint.remainingSec -= dt;
+                        if (activeComplaint.remainingSec <= 0) {
+                            resolveComplaintFailure('時間切れ！');
+                        } else {
+                            document.getElementById('oc-timer-text').textContent = activeComplaint.remainingSec.toFixed(1);
+                            const pct = Math.max(0, (activeComplaint.remainingSec / activeComplaint.maxSec) * 100);
+                            document.getElementById('oc-timer-bar').style.width = `${pct}%`;
+                        }
+                    } else if (!shoppingSession) {
+                        activeComplaint.bannerTimer -= dt;
+                        if (activeComplaint.bannerTimer <= 0) {
+                            resolveComplaintFailure('放置して怒らせてしまった！');
+                        } else {
+                            document.getElementById('complaint-timer-text').textContent = activeComplaint.bannerTimer.toFixed(1);
+                        }
+                    }
+                }
+            }
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // 1秒ごとのハプニング・お邪魔発生判定
+        setInterval(() => {
+            if (!isGameStarted) return;
+            const diff = getDifficultyParams();
+            // お客さんの来店チャイム＆吹き出しリフレッシュ
+            if (!shoppingSession && Math.random() < 0.25) {
+                sound.playDoorChime();
+                updateCustomerCrowdView(true);
+            }
+            if (!activeComplaint && !shoppingSession && (gameState.ingredientStock || 0) > 0) {
+                if (Math.random() < diff.complaintChance) {
+                    triggerComplaint();
+                }
+            }
+            if (!activePest && !shoppingSession && (!activeComplaint || !activeComplaint.inMinigame)) {
+                if (diff.pestChance > 0 && Math.random() < diff.pestChance) {
+                    triggerKitchenPest();
+                }
+            }
+        }, 1000);
+
+        // Firestore パス定義（ユーザー専用プライベートデータ & 公開ランキングデータ）
+        function getUserSaveDocRef(uid) {
+            return doc(db, 'artifacts', appId, 'users', uid, 'saveData', 'main');
+        }
+        function getSimpleUserDocRef(uid) {
+            return doc(db, 'users', uid);
+        }
+        function getPublicRankingDocRef(uid) {
+            return doc(db, 'artifacts', appId, 'public', 'data', 'rankings', uid);
+        }
+        function getSimpleRankingDocRef(uid) {
+            return doc(db, 'rankings', uid);
+        }
+
+        let hasShownPermissionHint = false;
+        function handleFirestorePermissionError(err) {
+            if (err && (err.code === 'permission-denied' || String(err.message).includes('permissions'))) {
+                if (!hasShownPermissionHint) {
+                    hasShownPermissionHint = true;
+                    showAchievementToast(
+                        '🔒',
+                        'FIRESTORE RULES',
+                        'Firestoreのセキュリティルール設定が必要です（ローカルには自動保存中）'
+                    );
+                }
+                return true;
+            }
+            return false;
+        }
+
+        function saveToLocalBackup(uid, payload) {
+            try {
+                localStorage.setItem(`raika_backup_${uid || 'guest'}`, JSON.stringify(payload));
+            } catch (e) {}
+        }
+
+        function loadFromLocalBackup(uid) {
+            try {
+                const raw = localStorage.getItem(`raika_backup_${uid || 'guest'}`);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function applyLoadedGameData(parsed) {
+            if (!parsed) return;
+            gameState.money = Number(parsed.money) || 0;
+            gameState.totalEarned = Number(parsed.totalEarned) || 0;
+            gameState.totalTaps = Number(parsed.totalTaps) || 0;
+            gameState.ingredientStock = typeof parsed.ingredientStock === 'number' ? parsed.ingredientStock : 100;
+            gameState.crisisSolved = Number(parsed.crisisSolved) || 0;
+            gameState.shoppingTrips = Number(parsed.shoppingTrips) || 0;
+            gameState.upgrades = Array.isArray(parsed.upgrades) ? parsed.upgrades : [];
+            gameState.achievements = Array.isArray(parsed.achievements) ? parsed.achievements : [];
+            FACILITIES_DATA.forEach(f => {
+                gameState.facilities[f.id] = (parsed.facilities && Number(parsed.facilities[f.id])) || 0;
+            });
+            lastRenderedSignature = '';
+            applyKitchenThemeByAchievements();
+            updateUI();
+        }
+
+        // クラウド（Firestore）へデータ保存
+        async function saveGameToCloud(showToast = false) {
+            if (!currentUser) return;
+            const payload = {
+                money: Number(gameState.money) || 0,
+                totalEarned: Number(gameState.totalEarned) || 0,
+                totalTaps: Number(gameState.totalTaps) || 0,
+                facilities: gameState.facilities,
+                upgrades: gameState.upgrades,
+                achievements: gameState.achievements,
+                ingredientStock: Number(gameState.ingredientStock) || 100,
+                crisisSolved: Number(gameState.crisisSolved) || 0,
+                shoppingTrips: Number(gameState.shoppingTrips) || 0,
+                updatedAt: new Date().toISOString()
+            };
+            saveToLocalBackup(currentUser.uid, payload);
+
+            if (!isFirebaseReady || !db) return;
+            const safeChefName = (currentUser.displayName || (currentUser.isAnonymous ? 'テストシェフ' : 'ゲストシェフ')).slice(0, 16);
+            const rankingPayload = {
+                uid: currentUser.uid,
+                chefName: safeChefName,
+                totalEarned: payload.totalEarned,
+                rankName: RANKS[currentRankIndex].name,
+                achievementCount: payload.achievements.length,
+                updatedAt: payload.updatedAt
+            };
+
+            let cloudSuccess = false;
+            try {
+                await setDoc(getUserSaveDocRef(currentUser.uid), payload);
+                cloudSuccess = true;
+            } catch (err) {
+                // 標準パス users/{uid} にもフォールバック試行
+                try {
+                    await setDoc(getSimpleUserDocRef(currentUser.uid), payload);
+                    cloudSuccess = true;
+                } catch (err2) {
+                    handleFirestorePermissionError(err2);
+                }
+            }
+
+            try {
+                await setDoc(getPublicRankingDocRef(currentUser.uid), rankingPayload);
+            } catch (err) {
+                try {
+                    await setDoc(getSimpleRankingDocRef(currentUser.uid), rankingPayload);
+                } catch (err2) {
+                    // ランキング書き込み権限がない場合は静かにスキップ
+                }
+            }
+
+            if (showToast && cloudSuccess) {
+                sound.playCoin();
+                showAchievementToast('☁️', 'CLOUD SAVED!', 'クラウド（Firestore）にデータを保存しました！');
+            }
+        }
+
+        // クラウド（Firestore）からデータ読み込み
+        async function loadGameFromCloud(uid) {
+            if (!uid) return;
+            let loadedData = null;
+
+            if (isFirebaseReady && db) {
+                try {
+                    const snap = await getDoc(getUserSaveDocRef(uid));
+                    if (snap.exists()) loadedData = snap.data();
+                } catch (err) {
+                    try {
+                        const simpleSnap = await getDoc(getSimpleUserDocRef(uid));
+                        if (simpleSnap.exists()) loadedData = simpleSnap.data();
+                    } catch (err2) {
+                        handleFirestorePermissionError(err2);
+                    }
+                }
+            }
+
+            if (!loadedData) {
+                loadedData = loadFromLocalBackup(uid);
+            }
+
+            if (loadedData) {
+                applyLoadedGameData(loadedData);
+                showAchievementToast('☁️', 'DATA LOADED!', 'セーブデータを復元しました！');
+            } else {
+                await saveGameToCloud(false);
+            }
+        }
+
+        // 公開ランキングの取得（Firestore単純クエリ＋JS内ソート）
+        async function loadCloudRanking(showToast = false) {
+            if (!isFirebaseReady || !db) return;
+            let list = [];
+            try {
+                const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'rankings');
+                const snapshot = await getDocs(colRef);
+                snapshot.forEach(docSnap => list.push(docSnap.data()));
+            } catch (err) {
+                try {
+                    const simpleColRef = collection(db, 'rankings');
+                    const snapshot = await getDocs(simpleColRef);
+                    snapshot.forEach(docSnap => list.push(docSnap.data()));
+                } catch (err2) {
+                    handleFirestorePermissionError(err2);
+                    // 権限エラー時は自分自身の現在記録だけでも表示する
+                    if (currentUser) {
+                        list = [{
+                            uid: currentUser.uid,
+                            chefName: currentUser.displayName || 'あなた（ローカル表示）',
+                            totalEarned: gameState.totalEarned,
+                            rankName: RANKS[currentRankIndex].name,
+                            achievementCount: gameState.achievements.length
+                        }];
+                    }
+                }
+            }
+
+            list.sort((a, b) => (Number(b.totalEarned) || 0) - (Number(a.totalEarned) || 0));
+            rankingList = list.slice(0, 20);
+            if (activeTab === 'ranking') {
+                renderShopList();
+            }
+            if (showToast) {
+                showAchievementToast('👑', 'RANKING UPDATED', 'ランキング表示を更新しました！');
+            }
+        }
+
+        // 15秒ごとにクラウドへ自動保存（ログイン中のみ）
+        setInterval(() => {
+            if (isGameStarted && currentUser) {
+                saveGameToCloud(false);
+            }
+        }, 15000);
+
+        // ==========================================
+        // 12. イベントリスナー登録＆認証状態監視
+        // ==========================================
+        function updateAuthUI(user) {
+            const labelEl = document.getElementById('auth-user-label');
+            const loginBtn = document.getElementById('google-login-btn');
+            const demoBtn = document.getElementById('demo-login-btn');
+            const logoutBtn = document.getElementById('google-logout-btn');
+            const saveBtn = document.getElementById('cloud-save-btn');
+
+            if (user) {
+                const name = user.displayName || (user.isAnonymous ? 'テストシェフ' : 'ログイン中');
+                labelEl.textContent = `👨‍🍳 ${name}`;
+                loginBtn.classList.add('hidden');
+                demoBtn.classList.add('hidden');
+                logoutBtn.classList.remove('hidden');
+                saveBtn.classList.remove('hidden');
+            } else {
+                labelEl.textContent = '未ログイン（ゲスト）';
+                loginBtn.classList.remove('hidden');
+                logoutBtn.classList.add('hidden');
+                saveBtn.classList.add('hidden');
+            }
+        }
+
+        if (isFirebaseReady && auth) {
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                signInWithCustomToken(auth, __initial_auth_token).catch(e => console.error(e));
+            }
+            onAuthStateChanged(auth, async (user) => {
+                currentUser = user;
+                updateAuthUI(user);
+                if (user) {
+                    await loadGameFromCloud(user.uid);
+                    await loadCloudRanking(false);
+                }
+            });
+        }
+
+        document.getElementById('google-login-btn').addEventListener('click', async () => {
+            if (!isFirebaseReady || !auth) {
+                showAchievementToast('⚙️', 'FIREBASE CONFIG', 'コード内の defaultFirebaseConfig に自分の設定を入力してください！');
+                return;
+            }
+            // プレビュー環境（blob: や srcdoc の iframe で hostname が空になる環境）では
+            // signInWithPopup が Invalid target origin 'https://' エラーを起こすため自動でテストログインへ切替
+            const currentHost = window.location.hostname;
+            if (!currentHost || window.location.protocol === 'blob:' || window.location.protocol === 'about:') {
+                try {
+                    await signInAnonymously(auth);
+                    sound.playLevelUp();
+                    showAchievementToast(
+                        '🧪',
+                        'テストログイン完了！',
+                        'プレビュー環境のためテストアカウントでログインしました（GitHub Pages公開時はGoogleログインが開きます）'
+                    );
+                } catch (anonErr) {
+                    // 匿名認証がFirebaseコンソールでOFFの場合もデモユーザーとして動作確認可能にする
+                    currentUser = {
+                        uid: 'preview-demo-chef',
+                        displayName: 'プレビューシェフ',
+                        isAnonymous: true
+                    };
+                    updateAuthUI(currentUser);
+                    await loadGameFromCloud(currentUser.uid);
+                    sound.playLevelUp();
+                    showAchievementToast(
+                        '🧪',
+                        'プレビューデモモードでログイン',
+                        'GitHub Pages 公開時は本物の Google ログイン画面が開きます！'
+                    );
+                }
+                return;
+            }
+
+            try {
+                const provider = new GoogleAuthProvider();
+                await signInWithPopup(auth, provider);
+                sound.playLevelUp();
+                showAchievementToast('🔑', 'LOGIN SUCCESS!', 'Googleアカウントでログインしました！');
+            } catch (err) {
+                console.warn('Googleログイン通知:', err.code || err.message);
+                if (err.code === 'auth/unauthorized-domain') {
+                    const host = window.location.hostname || '現在のプレビュー画面';
+                    document.getElementById('demo-login-btn').classList.remove('hidden');
+                    showAchievementToast(
+                        '⚠️',
+                        '承認済みドメイン未登録',
+                        `Firebaseで「${host}」を承認済みドメインに追加するか、右の「🧪 テストログイン」をお試しください！`
+                    );
+                } else {
+                    showAchievementToast('⚠️', 'LOGIN ERROR', 'ログインがキャンセルされたか失敗しました。');
+                }
+            }
+        });
+
+        // プレビュー環境用デモログイン（承認済みドメイン未登録時のテスト用）
+        document.getElementById('demo-login-btn').addEventListener('click', async () => {
+            if (!isFirebaseReady || !auth) return;
+            try {
+                await signInAnonymously(auth);
+                sound.playLevelUp();
+                showAchievementToast('🧪', 'TEST LOGIN', 'テスト用アカウントでクラウド保存を有効化しました！');
+            } catch (err) {
+                currentUser = {
+                    uid: 'preview-demo-chef',
+                    displayName: 'プレビューシェフ',
+                    isAnonymous: true
+                };
+                updateAuthUI(currentUser);
+                await loadGameFromCloud(currentUser.uid);
+                sound.playLevelUp();
+                showAchievementToast('🧪', 'DEMO LOGIN', 'デモアカウントでログインしました！');
+            }
+        });
+
+        document.getElementById('google-logout-btn').addEventListener('click', async () => {
+            if (!auth) return;
+            try {
+                await saveGameToCloud(false);
+                if (currentUser && currentUser.uid === 'preview-demo-chef') {
+                    currentUser = null;
+                    updateAuthUI(null);
+                } else {
+                    await signOut(auth);
+                }
+                showAchievementToast('👋', 'LOGGED OUT', 'ログアウトしました（再ログインでデータが復元されます）');
+            } catch (err) {
+                console.error(err);
+            }
+        });
+
+        document.getElementById('cloud-save-btn').addEventListener('click', () => {
+            saveGameToCloud(true);
+        });
+
+        const cookBtn = document.getElementById('cook-button');
+        cookBtn.addEventListener('click', handleCook);
+
+        document.getElementById('enter-minigame-btn').addEventListener('click', openOvercookedMinigame);
+        document.getElementById('go-shopping-btn').addEventListener('click', openSupermarketShopping);
+        document.getElementById('shop-cancel-btn').addEventListener('click', () => {
+            shoppingSession = null;
+            document.getElementById('supermarket-modal').classList.add('hidden');
+        });
+        document.getElementById('shop-checkout-btn').addEventListener('click', finishSupermarketShopping);
+
+        // ルール説明モーダルの開閉
+        document.getElementById('start-game-btn').addEventListener('click', () => {
+            sound.init();
+            sound.playLevelUp();
+            isGameStarted = true;
+            document.getElementById('rules-modal').classList.add('hidden');
+        });
+        document.getElementById('open-rules-btn').addEventListener('click', () => {
+            sound.playPop();
+            document.getElementById('rules-modal').classList.remove('hidden');
+        });
+
+        // タブ切替
+        const tabButtons = {
+            facilities: document.getElementById('tab-facilities'),
+            upgrades: document.getElementById('tab-upgrades'),
+            achievements: document.getElementById('tab-achievements'),
+            ranking: document.getElementById('tab-ranking')
+        };
+
+        function switchTab(tabKey) {
+            activeTab = tabKey;
+            sound.playPop();
+            Object.entries(tabButtons).forEach(([key, btn]) => {
+                if (key === tabKey) {
+                    btn.className = 'relative py-2 px-1.5 rounded-xl font-black text-[11px] sm:text-xs bg-[#2C1810] text-[#FFD54F] shadow cursor-pointer transition-colors';
+                } else {
+                    btn.className = 'relative py-2 px-1.5 rounded-xl font-black text-[11px] sm:text-xs text-[#5C3A24] hover:bg-white/60 cursor-pointer transition-colors';
+                }
+            });
+            if (tabKey === 'ranking') {
+                loadCloudRanking(false);
+            }
+            lastRenderedSignature = '';
+            renderShopList();
+        }
+
+        tabButtons.facilities.addEventListener('click', () => switchTab('facilities'));
+        tabButtons.upgrades.addEventListener('click', () => switchTab('upgrades'));
+        tabButtons.achievements.addEventListener('click', () => switchTab('achievements'));
+        tabButtons.ranking.addEventListener('click', () => switchTab('ranking'));
+
+        // サウンド切替
+        document.getElementById('sound-toggle-btn').addEventListener('click', () => {
+            sound.enabled = !sound.enabled;
+            document.getElementById('sound-icon').textContent = sound.enabled ? '🔊' : '🔇';
+            if (sound.enabled) sound.playPop();
+        });
+
+        // データ削除・初期化ボタン（確認ステップ付き）
+        let resetConfirmPending = false;
+        let resetConfirmTimer = null;
+        document.getElementById('reset-game-btn').addEventListener('click', async () => {
+            const btn = document.getElementById('reset-game-btn');
+            if (!resetConfirmPending) {
+                resetConfirmPending = true;
+                btn.textContent = '本当に削除？';
+                btn.classList.add('bg-red-600', 'text-white');
+                resetConfirmTimer = setTimeout(() => {
+                    resetConfirmPending = false;
+                    btn.textContent = 'データ削除';
+                    btn.classList.remove('bg-red-600', 'text-white');
+                }, 3000);
+                return;
+            }
+            clearTimeout(resetConfirmTimer);
+            resetConfirmPending = false;
+            btn.textContent = 'データ削除';
+            btn.classList.remove('bg-red-600', 'text-white');
+
+            if (currentUser) {
+                try {
+                    localStorage.removeItem(`raika_backup_${currentUser.uid}`);
+                } catch (e) {}
+                if (isFirebaseReady && db) {
+                    try {
+                        await deleteDoc(getUserSaveDocRef(currentUser.uid));
+                    } catch (e) {}
+                    try {
+                        await deleteDoc(getSimpleUserDocRef(currentUser.uid));
+                    } catch (e) {}
+                    try {
+                        await deleteDoc(getPublicRankingDocRef(currentUser.uid));
+                    } catch (e) {}
+                    try {
+                        await deleteDoc(getSimpleRankingDocRef(currentUser.uid));
+                    } catch (e) {}
+                }
+            }
+
+            gameState = {
+                money: 0,
+                totalEarned: 0,
+                totalTaps: 0,
+                facilities: {},
+                upgrades: [],
+                achievements: [],
+                ingredientStock: 100,
+                crisisSolved: 0,
+                shoppingTrips: 0
+            };
+            FACILITIES_DATA.forEach(f => gameState.facilities[f.id] = 0);
+            currentRankIndex = 0;
+            burntRecoveryTaps = 0;
+            activeComplaint = null;
+            activePest = null;
+            document.getElementById('complaint-alert-box').classList.add('hidden');
+            document.getElementById('pest-alert-box').classList.add('hidden');
+            applyKitchenThemeByAchievements();
+            lastRenderedSignature = '';
+            updateUI();
+            if (activeTab === 'ranking') {
+                loadCloudRanking(false);
+            }
+            showAchievementToast('🗑️', 'DATA DELETED', 'セーブデータを完全に初期化しました！');
+        });
+
+        // 初期化＆ループ開始
+        window.onload = function () {
+            applyKitchenThemeByAchievements();
+            updateUI();
+            updateCustomerCrowdView(true);
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
